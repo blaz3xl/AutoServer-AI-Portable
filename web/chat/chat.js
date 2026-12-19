@@ -420,11 +420,14 @@
       var reader = res.body.getReader();
       var dec = new TextDecoder("utf-8");
       var buf = "";
-      var done = false;
+      // El servidor avisa del final con {"done":true} y [DONE] y luego cierra.
+      // Hay que finalizar en cuanto se ve el aviso: si se espera solo a que el
+      // stream cierre (o a un proxy/túnel que lo mantenga abierto), el input
+      // queda deshabilitado para siempre ("se queda pegado").
       function pump() {
         return reader.read().then(function (r) {
           if (r.done) {
-            if (!done) finalize(true);
+            finalize(true);
             return;
           }
           buf += dec.decode(r.value, { stream: true });
@@ -435,7 +438,7 @@
             if (line.indexOf("data:") !== 0) continue;
             var part = line.slice(5).trim();
             if (!part) continue;
-            if (part === "[DONE]") { done = true; continue; }
+            if (part === "[DONE]") { finalize(true); return; }
             var obj;
             try { obj = JSON.parse(part); } catch (e) { continue; }
             if (!currentAssistant) continue;
@@ -447,12 +450,12 @@
               currentAssistant.bubble.classList.add("cursor");
               scrollToBottom(false);
             }
-            if (obj.done) done = true;
+            if (obj.done) { finalize(true); return; }
           }
           return pump();
         });
       }
-      return pump().then(function () { if (!done) finalize(true); });
+      return pump().then(function () { finalize(true); });
     }).catch(function (err) {
       if (err && err.name === "AbortError") {
         // si ya había texto, conservarlo como respuesta parcial

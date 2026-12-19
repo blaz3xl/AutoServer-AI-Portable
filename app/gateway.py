@@ -511,6 +511,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                     usage = item["usage"]
                                 if item.get("timings"):
                                     timings = item["timings"]
+                                # El SSE de Anthropic termina en message_stop, nunca manda [DONE]
+                                if item.get("type") == "message_stop":
+                                    ok = True
                                 for c in item.get("choices", []) or []:
                                     d = c.get("delta") or {}
                                     if ttft is None and (d.get("content") or d.get("reasoning_content") or d.get("tool_calls")):
