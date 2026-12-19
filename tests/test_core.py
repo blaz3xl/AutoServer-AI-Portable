@@ -215,6 +215,13 @@ try:
     R.check("perfiles verificados", len(profs) >= 1 and all(p.get("key") for p in profs))
     R.check("perfil por clave", runners.profile_by_key(profs[0]["key"])["key"] == profs[0]["key"])
     R.check("perfil por defecto", runners.profile_by_key(None)["key"] in [p["key"] for p in profs] or True)
+    hw_grande = {"ram_total_gb": 64.0, "gpu_vram_gb": 24.0}
+    hw_pequeno = {"ram_total_gb": 8.0, "gpu_vram_gb": 4.0}
+    R.check("autodetección equipo grande", runners.resolve_profile({"profile": "auto"}, hw_grande)["key"] == "balanced")
+    R.check("autodetección equipo pequeño", runners.resolve_profile({"profile": "auto"}, hw_pequeno)["key"] == "fast")
+    R.check("perfil explícito gana a la detección", runners.resolve_profile({"profile": "fast"}, hw_grande)["key"] == "fast")
+    R.check("valor de perfil raro cae a auto", runners.resolve_profile({"profile": "zzz"}, hw_grande)["key"] == "balanced")
+    R.check("perfil ausente es auto", runners.resolve_profile({}, hw_grande)["key"] == "balanced")
     m2, p2 = runners.active_selection(as_core.load_settings())
     R.check("selección activa", m2 and p2)
     R.check("motor del pack", runners.engine_of(p2) in ("basalt", "llamacpp"))
@@ -269,6 +276,16 @@ try:
     R.check("settings.set", r.get("ok") and r.get("text"), r)
     st2 = d("state").get("state", {})
     R.check("settings aplicados", st2["settings"]["alias"] == "midel" and st2["settings"]["context"] == 8192, st2["settings"])
+    r = d("settings.set", {"profile": "auto", "reasoning": "low"})
+    R.check("settings.set auto+low", r.get("ok") and r.get("text"), r)
+    st2b = d("state").get("state", {})
+    R.check("perfil auto y razonamiento aplicados",
+            st2b["settings"]["profile"] == "auto" and st2b["settings"]["reasoning"] == "low", st2b["settings"])
+    res = st2b["active"].get("profile_resolved") or {}
+    R.check("perfil resuelto en state", res.get("key") in [p["key"] for p in profs] and res.get("name"), res)
+    R.check("settings.set razonamiento inválido", d("settings.set", {"reasoning": "max"}).get("ApiError", (None,))[1] == "err.settings")
+    R.check("settings.set perfil inválido", d("settings.set", {"profile": "zzz"}).get("ApiError", (None,))[1] == "err.profile")
+    d("settings.set", {"profile": profs[0]["key"], "reasoning": "high"})
     R.check("settings.set alias inválido", d("settings.set", {"alias": "mal!"}).get("ApiError", (None,))[1] == "err.settings")
     R.check("settings.set contexto inválido", d("settings.set", {"context": "x"}).get("ApiError", (None,))[1] == "err.settings")
     ml = d("models.list")

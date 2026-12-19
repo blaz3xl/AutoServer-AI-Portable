@@ -6,6 +6,7 @@ el firewall ni el almacén TLS del sistema.
 """
 from __future__ import annotations
 
+import contextlib
 import http.client
 import http.server
 import json
@@ -20,7 +21,10 @@ import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-SKIP = {".git", "__pycache__", ".pytest_cache"}
+# Carpetas pesadas que las pruebas no necesitan (el motor se simula con un
+# servidor falso y ensure_dirs() recrea las carpetas vacías que faltan).
+SKIP = {".git", "__pycache__", ".pytest_cache",
+        "model", "runtime", "engine", "cache", "tools", "*.lock"}
 
 
 def free_port(host: str = "127.0.0.1") -> int:
@@ -34,6 +38,15 @@ def make_root() -> Path:
     dst = Path(tempfile.mkdtemp(prefix="autoserver-test-", dir="/tmp"))
     shutil.copytree(REPO, dst, ignore=shutil.ignore_patterns(*SKIP), dirs_exist_ok=True)
     (dst / "app" / "__pycache__").mkdir(parents=True, exist_ok=True)
+    # La copia no debe heredar secretos ni estado de procesos de una
+    # instalación real: el root de pruebas arranca como instalación nueva.
+    for name in ("panel.token", "internal.key", "daemon.json", "job.json",
+                 "progress.json", "panel.json", "engines.json", "basalt.json"):
+        with contextlib.suppress(OSError):
+            (dst / "state" / name).unlink()
+    for lock in (dst / "state").glob("*.lock"):
+        with contextlib.suppress(OSError):
+            lock.unlink()
     return dst
 
 

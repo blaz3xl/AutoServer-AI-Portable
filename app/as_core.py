@@ -364,7 +364,12 @@ def dpapi(data: bytes, protect: bool) -> bytes:
     try:
         return ctypes.string_at(blob_out.data, blob_out.size)
     finally:
-        kern.LocalFree(blob_out.data)
+        # ctypes usa c_int por defecto; sin argtypes el puntero de 64 bits se
+        # trunca y LocalFree falla al liberar el blob de DPAPI.
+        local_free = kern.LocalFree
+        local_free.argtypes = [ctypes.c_void_p]
+        local_free.restype = ctypes.c_void_p
+        local_free(blob_out.data)
 
 
 def _secret_path(kind: str) -> Path:
@@ -415,7 +420,8 @@ def credential(create: bool = False, rotate: bool = False) -> str | None:
 def default_settings() -> dict:
     return {
         "schema": 1,
-        "profile": "balanced",
+        "profile": "auto",              # "auto" = autodetectado según el hardware; o la clave de un perfil
+        "reasoning": "high",            # nivel de razonamiento del motor: "high" (máximo) o "low"
         "port": DEFAULT_PORT,          # pasarela local (HTTP, solo 127.0.0.1)
         "lan_port": 8443,              # pasarela LAN (HTTPS, solo red privada)
         "panel_port": 8765,            # panel local (HTTP, solo 127.0.0.1)

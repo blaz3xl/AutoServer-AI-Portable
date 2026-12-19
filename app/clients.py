@@ -272,7 +272,7 @@ def maybe_update_portable(name: str, lang: str = "es", force: bool = False) -> d
 def _context_info(cfg: dict) -> dict:
     model, pack = runners.active_selection(cfg)
     engine = runners.engine_of(pack)
-    profile = runners.profile_by_key(cfg.get("profile"))
+    profile = runners.resolve_profile(cfg)
     if engine == "basalt":
         conf, meta = runners.basalt_config(model, pack, cfg, int(cfg.get("engine_port", 18080)))
         context = int(meta["context"])
@@ -307,8 +307,10 @@ def _opencode_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
     caps: dict = {"tools": True, "input": ["text"], "output": ["text"]}
     body: dict = {}
     if ctx["reasoning"]:
-        caps["reasoning"] = {"supported": True, "effort": ["low", "high", "xhigh"]}
-        body["reasoning_effort"] = "high"
+        # La plantilla del modelo solo distingue low del resto (high = medium = xhigh = su
+        # nivel por defecto), así que se ofrecen los dos niveles realmente distintos.
+        caps["reasoning"] = {"supported": True, "effort": ["low", "high"]}
+        body["reasoning_effort"] = "low" if cfg.get("reasoning") == "low" else "high"
     doc = {
         "$schema": "https://opencode.ai/config.json",
         "providers": {
@@ -381,11 +383,13 @@ def _codex_config(cfg: dict, base_root: str, project: str | None = None) -> tupl
     root = _client_root("codex")
     cfgdir = root / "config"
     cfgdir.mkdir(parents=True, exist_ok=True)
+    effort = "low" if cfg.get("reasoning") == "low" else "high"
     lines = [
         "# Generado por AutoServer AI (portable). No contiene claves.",
         f"model = {_toml_str(alias)}",
         'model_provider = "autoserver"',
-        'model_reasoning_effort = "high"',
+        "# Nivel de razonamiento: minimal, low, medium o high.",
+        f"model_reasoning_effort = {_toml_str(effort)}",
         "",
         "[model_providers.autoserver]",
         'name = "AutoServer AI"',

@@ -18,6 +18,8 @@
       assistant: "IA",
       copy: "Copiar",
       copied: "Copiado",
+      share: "Compartir",
+      shareCopied: "Texto copiado: pégalo en WhatsApp o donde quieras.",
       stop: "Detener",
       send: "Enviar",
       thinking: "Pensando…",
@@ -49,6 +51,8 @@
       assistant: "AI",
       copy: "Copy",
       copied: "Copied",
+      share: "Share",
+      shareCopied: "Text copied: paste it into WhatsApp or anywhere else.",
       stop: "Stop",
       send: "Send",
       thinking: "Thinking…",
@@ -106,11 +110,13 @@
     elLang.setAttribute("aria-label", lang === "es" ? "Switch to English" : "Cambiar a español");
     elSend.setAttribute("aria-label", busy ? t("stop") : t("send"));
     elSend.title = busy ? t("stop") : t("send");
-    // actualizar botones "Copiar" existentes
+    // actualizar botones "Copiar"/"Compartir" existentes
     var copyBtns = elMsgs.querySelectorAll("[data-copy]");
     for (var k = 0; k < copyBtns.length; k++) {
       if (!copyBtns[k].dataset.copied) copyBtns[k].textContent = t("copy");
     }
+    var shareBtns = elMsgs.querySelectorAll("[data-share]");
+    for (var sb = 0; sb < shareBtns.length; sb++) shareBtns[sb].textContent = t("share");
     // etiquetas de los avatares
     var who = elMsgs.querySelectorAll(".who");
     for (var w = 0; w < who.length; w++) {
@@ -237,6 +243,14 @@
         });
       });
       actions.appendChild(cp);
+      var sh = document.createElement("button");
+      sh.type = "button";
+      sh.textContent = t("share");
+      sh.setAttribute("data-share", "1");
+      sh.addEventListener("click", function () {
+        shareText(bubble.innerText || "");
+      });
+      actions.appendChild(sh);
       col.appendChild(actions);
       row._actions = actions;
     }
@@ -251,6 +265,23 @@
       return navigator.clipboard.writeText(text).catch(function () { return fallbackCopy(text); });
     }
     return fallbackCopy(text);
+  }
+
+  // Compartir una respuesta: menú nativo del sistema si existe; si no,
+  // WhatsApp Web (wa.me redirige a web.whatsapp.com en escritorio).
+  function shareText(text) {
+    text = String(text || "").trim();
+    if (!text) return;
+    if (navigator.share) {
+      navigator.share({ text: text }).catch(function () { /* cancelado por el usuario */ });
+      return;
+    }
+    var url = "https://wa.me/?text=" + encodeURIComponent(text.slice(0, 3000));
+    var win = null;
+    try { win = window.open(url, "_blank", "noopener,noreferrer"); } catch (e) {}
+    if (!win) {
+      copyText(text).then(function () { showBanner(t("shareCopied"), true); });
+    }
   }
   function fallbackCopy(text) {
     return new Promise(function (resolve) {

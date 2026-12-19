@@ -63,6 +63,8 @@ MESSAGES = {
     "ok.removed": {"es": "Eliminado.", "en": "Removed."},
     "ok.updated": {"es": "actualizado", "en": "updated"},
     "ok.tunnel_starting": {"es": "Iniciando túnel de Cloudflare…", "en": "Starting Cloudflare tunnel…"},
+    "ok.tunnel_deferred": {"es": "Túnel preparado. Se iniciará solo cuando el servidor esté en marcha.",
+                           "en": "Tunnel is ready. It will start by itself when the server is running."},
     "ok.tunnel_stopped": {"es": "Túnel detenido.", "en": "Tunnel stopped."},
     "ok.tunnel_running": {"es": "Túnel activo.", "en": "Tunnel running."},
     "ok.client_launched": {"es": "Cliente lanzado en {project}.", "en": "Client launched in {project}."},

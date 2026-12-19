@@ -211,6 +211,12 @@ def _start_daemon() -> dict:
     model, pack = runners.active_selection(cfg)
     if not catalog.installed(model, pack):
         raise ApiError(400, "err.model_not_installed")
+    engine = runners.engine_of(pack)
+    engine_ready = runners.engine_binary_ready(engine)
+    if not engine_ready.get("ok"):
+        key = engine_ready.get("reason_key") or "err.engine_missing"
+        raise ApiError(400, key, engine="Basalt" if engine == "basalt" else "llama.cpp",
+                       platform=platform_tag())
     with contextlib.suppress(OSError):
         STOP_FILE.unlink()
     with contextlib.suppress(OSError):
@@ -284,6 +290,11 @@ def _hw_public(hw: dict) -> dict:
             "supports": hw.get("supports") or {}, "platform": hw.get("platform")}
 
 
+def _profile_public(p: dict, lang: str) -> dict:
+    return {"key": p.get("key"), "name": catalog.language_pick(p.get("name"), lang),
+            "context": p.get("context"), "output": p.get("output")}
+
+
 def _profiles_public(lang: str) -> list[dict]:
     out = []
     for p in runners.profiles_list():
@@ -343,6 +354,7 @@ def build_state() -> dict:
         status = "stopped"
     model, pack = runners.active_selection(cfg)
     ctx = clients._context_info(cfg) if pack else {}
+    resolved_profile = runners.resolve_profile(cfg, hw)
     token = cfg["chat"].get("token") or ""
     port = int(cfg.get("port", 8080))
     lan_port = int(cfg.get("lan_port", 8443))
@@ -396,17 +408,21 @@ def build_state() -> dict:
         "ports": {"local": port, "lan": lan_port, "engine": int(cfg.get("engine_port", 18080))},
     }
     installed = bool(pack and catalog.installed(model, pack))
+    active_engine = runners.engine_of(pack) if pack else None
+    engine_check = runners.engine_binary_ready(active_engine) if active_engine else {}
     active = {
         "pack_id": pack["id"] if pack else None, "model_id": model["id"] if model else None,
         "name": catalog.display_name(model, pack) if model and pack else None,
         "family": model.get("family") if model else None, "label": pack.get("label") if pack else None,
-        "engine": runners.engine_of(pack) if pack else None, "installed": installed,
+        "engine": active_engine, "engine_ready": bool(engine_check.get("ok")),
+        "engine_reason_key": engine_check.get("reason_key"), "installed": installed,
         "requirements": catalog.requirements_text(model, pack, lang) if model and pack else "",
         "requirements_dict": (pack.get("requirements") or {}) if pack else {},
         "download_bytes": pack.get("download_bytes") if pack else None,
         "context": ctx.get("context"), "output": ctx.get("output"),
         "uses_verified_profile": bool((pack.get("basalt") or {}).get("uses_verified_profile")) if pack else False,
-        "profile": cfg.get("profile"),
+        "profile": cfg.get("profile") or "auto",
+        "profile_resolved": _profile_public(resolved_profile, lang),
     }
     engines = installer.engines_status()
     cli_state = _clients_info(lang)
@@ -834,7 +850,11 @@ def op_tunnel_set(args: dict) -> dict:
     enabled = bool(args.get("enabled"))
     _set_tunnel(enabled)
     lang = language()
-    return {"ok": True, "text": _tr("ok.tunnel_starting" if enabled else "ok.tunnel_stopped", lang)}
+    if enabled:
+        key = "ok.tunnel_starting" if _daemon_alive() else "ok.tunnel_deferred"
+    else:
+        key = "ok.tunnel_stopped"
+    return {"ok": True, "text": _tr(key, lang)}
 
 
 def op_chat_rotate(args: dict) -> dict:
@@ -870,14 +890,20 @@ def op_settings_set(args: dict) -> dict:
             cfg["language"] = v
             saved = True
         elif k == "profile":
-            keys = []
+            keys = ["auto"]
             for p in runners.profiles_list():
                 keys += [p.get("key"), p.get("id")]
             if v not in keys:
                 raise ApiError(400, "err.profile")
-            newkey = runners.profile_by_key(v).get("key")
-            if cfg.get("profile") != newkey:
-                cfg["profile"] = newkey
+            if cfg.get("profile") != v:
+                cfg["profile"] = v
+                needs_restart = True
+                saved = True
+        elif k == "reasoning":
+            if v not in ("high", "low"):
+                raise ApiError(400, "err.settings", detail="reasoning")
+            if cfg.get("reasoning") != v:
+                cfg["reasoning"] = v
                 needs_restart = True
                 saved = True
         elif k == "alias":

@@ -554,7 +554,14 @@
         chatCard += '<p class="small muted">' + esc(t("home.chat.tunnelOff")) + "</p>";
       }
       if (shareUrl) chatCard += '<div class="field mt">' + copyRow(shareUrl, '<button type="button" class="btn small" data-act="open-url" data-url="' + esc(chatLocal || shareUrl) + '">' + esc(t("home.chat.open")) + "</button>") + "</div>";
-      if (!ready) chatCard += '<p class="small muted mt-sm">' + esc(t("home.chat.notReady")) + "</p>";
+      if (!ready) {
+        var why = t("home.chat.startServer");
+        if (!modelInst) why = t("home.chat.needModel");
+        else if (!engInst) why = t("home.chat.needEngine");
+        else if (status === "error") why = t("home.chat.serverError");
+        chatCard += '<div class="alert warn mt-sm"><div class="grow">' + esc(why) + "</div>" +
+          (status === "error" ? '<button type="button" class="btn ghost small" data-act="goto-log" data-log="daemon">' + esc(t("home.server.viewLogs")) + "</button>" : "") + "</div>";
+      }
     }
     chatCard += "</div>";
 
@@ -581,8 +588,9 @@
 
   function profileSelect() {
     var st = S.state;
-    var cur = (st.settings && st.settings.profile) || "balanced";
-    var opts = (st.profiles || []).map(function (p) {
+    var cur = (st.settings && st.settings.profile) || "auto";
+    var opts = '<option value="auto"' + (cur === "auto" ? " selected" : "") + ">" + esc(t("models.active.profileAuto")) + "</option>";
+    opts += (st.profiles || []).map(function (p) {
       return '<option value="' + esc(p.key) + '"' + (p.key === cur ? " selected" : "") + ">" + esc(p.name) + " · " + esc(ctxText(p.context)) + "</option>";
     }).join("");
     return '<select class="input" id="profileSel" style="max-width:280px">' + opts + "</select>" +
@@ -615,7 +623,9 @@
       (act.installed ? ' <span class="pill ok">' + esc(t("models.catalog.installed")) + "</span>" : ' <span class="pill warn">' + esc(t("models.engines.missing")) + "</span>") + "</div>" +
       (act.requirements ? '<div class="model-meta">(' + esc(act.requirements) + ")</div>" : "") +
       "</div>" +
-      '<div class="field"><label>' + esc(t("models.active.profile")) + '</label><div class="row gap-sm">' + profileSelect() + "</div></div></div>" +
+      '<div class="field"><label>' + esc(t("models.active.profile")) + '</label><div class="row gap-sm">' + profileSelect() + "</div>" +
+      (act.profile_resolved ? '<div class="small dim mt-sm">' + esc(t("models.active.profileResolved", { name: act.profile_resolved.name, ctx: ctxText(act.profile_resolved.context) })) + "</div>" : "") +
+      "</div></div>" +
       '<p class="small muted">' + esc(t("models.active.profileHint")) + " " + esc(t("models.active.restart")) + "</p>";
     if (!engInst) {
       h += '<div class="alert warn mt"><div class="grow">' + esc(t("models.active.engineMissing", { engine: engineName(engine) })) + "</div>" +
@@ -931,9 +941,10 @@
         '<button type="button" class="btn primary" data-act="tunnel-install" ' + jobDis() + ">" + esc(t("share.tunnel.install")) + "</button></div>";
     } else {
       var tunnelOn = !!chat.tunnel;
-      h += '<div class="row between"><label class="check"><input type="checkbox" data-act="tunnel-toggle"' + (tunnelOn ? " checked" : "") + (ready || tunnelOn ? "" : " disabled") + "> " + esc(t("share.tunnel.enable")) + "</label>" +
+      h += '<div class="row between"><label class="check"><input type="checkbox" data-act="tunnel-toggle"' + (tunnelOn ? " checked" : "") + "> " + esc(t("share.tunnel.enable")) + "</label>" +
         '<span class="small muted">' + esc(t("share.tunnel.installed")) + "</span></div>";
       if (!ready && !tunnelOn) h += '<p class="small muted mt-sm">' + esc(t("share.tunnel.needServer")) + "</p>";
+      else if (!ready && tunnelOn) h += '<p class="small muted mt-sm">' + esc(t("share.tunnel.waiting")) + "</p>";
       if (tun.status === "running" && tun.url) {
         h += '<div class="field mt"><span class="label">' + esc(t("share.chat.tunnel")) + "</span>" + copyRow(tun.url, openBtn(tun.url, t("share.chat.open"))) + "</div>";
       }
@@ -969,12 +980,18 @@
       '<button type="button" class="btn ' + (S.lang === "en" ? "primary" : "ghost") + '" data-act="set-lang" data-lang="en">English</button>' +
       "</div></div>";
     // servidor
-    var prof = (cfg.profile || "balanced");
-    var profSel = (st.profiles || []).map(function (p) {
-      return '<option value="' + esc(p.key) + '"' + (p.key === prof ? " selected" : "") + ">" + esc(p.name) + " · " + esc(ctxText(p.context)) + "</option>";
-    }).join("");
+    var prof = cfg.profile || "auto";
+    var reasoning = cfg.reasoning === "low" ? "low" : "high";
+    var profSel = '<option value="auto"' + (prof === "auto" ? " selected" : "") + ">" + esc(t("models.active.profileAuto")) + "</option>" +
+      (st.profiles || []).map(function (p) {
+        return '<option value="' + esc(p.key) + '"' + (p.key === prof ? " selected" : "") + ">" + esc(p.name) + " · " + esc(ctxText(p.context)) + "</option>";
+      }).join("");
     h += '<div class="card"><div class="card-head"><div><h2>' + esc(t("settings.server.title")) + "</h2></div></div>" +
       '<div class="field"><label>' + esc(t("settings.server.profile")) + '</label><select class="input" id="setProfile">' + profSel + "</select></div>" +
+      '<div class="field mt"><label>' + esc(t("settings.server.reasoning")) + '</label><select class="input" id="setReasoning">' +
+      '<option value="high"' + (reasoning === "high" ? " selected" : "") + ">" + esc(t("settings.server.reasoningHigh")) + "</option>" +
+      '<option value="low"' + (reasoning === "low" ? " selected" : "") + ">" + esc(t("settings.server.reasoningLow")) + "</option>" +
+      '</select><span class="small dim">' + esc(t("settings.server.reasoningHint")) + "</span></div>" +
       '<div class="field mt"><label>' + esc(t("settings.server.alias")) + '</label><input class="input" id="setAlias" type="text" maxlength="40" value="' + esc(cfg.alias || "") + '"><span class="small dim">' + esc(t("settings.server.aliasHint")) + "</span></div>" +
       '<div class="field mt"><label>' + esc(t("settings.server.context")) + '</label><input class="input" id="setContext" type="number" min="4096" max="1048576" step="1024" value="' + esc(cfg.context || "") + '" placeholder="' + esc(t("common.auto") + " · " + ctxText(st.active.context)) + '"><span class="small dim">' + esc(t("settings.server.contextHint")) + "</span></div>" +
       '<div class="row mt"><button type="button" class="btn primary" data-act="settings-save-server">' + esc(t("settings.server.save")) + "</button></div></div>";
@@ -1196,7 +1213,7 @@
         var sel = $("profileSel");
         if (!sel) return;
         var val = sel.value;
-        if (val === (S.state.settings.profile || "balanced")) { toast(t("job.done"), "info", 1600); return; }
+        if (val === (S.state.settings.profile || "auto")) { toast(t("job.done"), "info", 1600); return; }
         if (S.state.server.alive && !window.confirm(t("confirm.restartProfile"))) { render(); return; }
         return withPending(function () {
           return api("settings.set", { profile: val }).then(function (res) {
@@ -1399,7 +1416,7 @@
         })();
       }
       case "settings-save-server": {
-        var aliasEl = $("setAlias"), ctxEl = $("setContext"), profEl = $("setProfile");
+        var aliasEl = $("setAlias"), ctxEl = $("setContext"), profEl = $("setProfile"), reasEl = $("setReasoning");
         var alias = aliasEl ? aliasEl.value.trim() : "";
         if (!/^[A-Za-z0-9._-]{1,40}$/.test(alias)) { toast(t("settings.server.invalidAlias"), "error"); return; }
         var ctxRaw = ctxEl ? ctxEl.value.trim() : "";
@@ -1408,12 +1425,14 @@
           ctx = parseInt(ctxRaw, 10);
           if (!(ctx >= 4096 && ctx <= 1048576)) { toast(t("settings.server.invalidContext"), "error"); return; }
         }
-        var profVal = profEl ? profEl.value : (S.state.settings.profile || "balanced");
+        var profVal = profEl ? profEl.value : (S.state.settings.profile || "auto");
+        var reasVal = reasEl ? reasEl.value : "high";
         var cfg = S.state.settings;
-        var willRestart = S.state.server.alive && (alias !== cfg.alias || ctx !== (cfg.context === undefined ? null : cfg.context) || profVal !== (cfg.profile || "balanced"));
+        var willRestart = S.state.server.alive && (alias !== cfg.alias || ctx !== (cfg.context === undefined ? null : cfg.context) ||
+          profVal !== (cfg.profile || "auto") || reasVal !== (cfg.reasoning || "high"));
         if (willRestart && !window.confirm(t("confirm.restartProfile"))) return;
         return withPending(function () {
-          return api("settings.set", { alias: alias, context: ctx, profile: profVal }).then(function (res) {
+          return api("settings.set", { alias: alias, context: ctx, profile: profVal, reasoning: reasVal }).then(function (res) {
             toast(res.text || t("job.done"), "ok");
             S.models = null; S.advisor = null;
             return refreshState(true, true);
@@ -1527,11 +1546,6 @@
     }
     if (act === "tunnel-toggle") {
       var ton = !!el.checked;
-      if (ton && !(S.state.server.alive && S.state.server.status === "ready")) {
-        el.checked = false;
-        toast(t("share.tunnel.needServer"), "error");
-        return;
-      }
       el.disabled = true;
       api("tunnel.set", { enabled: ton }).then(function (res) {
         toast(res.text || t("job.done"), "info");
