@@ -183,6 +183,7 @@
       applyState(data.state, true);
       applyChromeLang();
       startPoll();
+      startLive();
       render();
     }).catch(function (e) {
       if (e && e.status === 401) { showAuth("auth.invalid"); return; }
@@ -232,6 +233,65 @@
       refreshState(false, true);
       if (S.tab === "logs" && S.logs.auto && !document.hidden) loadLogs(true);
     }, 1600);
+  }
+
+  // ------------------------------------------------------- métricas en vivo
+  function liveStat(label, value, sub, pct, title) {
+    var h = '<div class="live-stat"' + (title ? ' title="' + esc(title) + '"' : "") + '>';
+    h += '<div class="k">' + esc(label) + '</div><div class="v">' + esc(value) + "</div>";
+    if (sub) h += '<div class="s">' + esc(sub) + "</div>";
+    if (pct != null) {
+      var w = Math.max(0, Math.min(100, pct));
+      h += '<div class="live-meter"><i style="width:' + w.toFixed(0) + '%"></i></div>';
+    }
+    return h + "</div>";
+  }
+
+  function renderLive(m) {
+    var bar = $("liveBar");
+    if (!bar) return;
+    var parts = [];
+    var gpus = m.gpus || [];
+    for (var i = 0; i < gpus.length; i++) {
+      var g = gpus[i];
+      var sub = [];
+      if (g.mem_used_mb != null && g.mem_total_mb) {
+        sub.push("VRAM " + (g.mem_used_mb / 1024).toFixed(1) + "/" + Math.round(g.mem_total_mb / 1024) + " GB");
+      }
+      if (g.temp_c != null) sub.push(Math.round(g.temp_c) + " °C");
+      if (g.power_w != null) sub.push(Math.round(g.power_w) + " W");
+      var title = g.clock_mhz != null ? Math.round(g.clock_mhz) + " MHz" : "";
+      var label = t("live.gpu") + (gpus.length > 1 ? " " + (i + 1) : "");
+      parts.push(liveStat(label, g.util_pct != null ? Math.round(g.util_pct) + " %" : "—", sub.join(" · "), g.util_pct, title));
+    }
+    if (m.cpu_pct != null) parts.push(liveStat(t("live.cpu"), Math.round(m.cpu_pct) + " %", "", m.cpu_pct));
+    if (m.mem) {
+      parts.push(liveStat(t("live.ram"), Math.round(m.mem.used_pct) + " %",
+        m.mem.avail_gb + " GB " + t("live.free") + " · " + m.mem.total_gb + " GB", m.mem.used_pct));
+    }
+    if (m.disk) parts.push(liveStat(t("live.disk"), m.disk.free_gb + " GB " + t("live.free"), "", m.disk.used_pct));
+    if (m.gen_tps != null) {
+      var sub2 = m.prefill_tps != null ? t("live.prefill") + " " + m.prefill_tps + " tok/s" : "";
+      parts.push(liveStat(t("live.gen"), m.gen_tps + " tok/s", sub2, null));
+    }
+    if (!parts.length) { bar.hidden = true; return; }
+    bar.innerHTML = parts.join("");
+    bar.hidden = false;
+  }
+
+  function pollLive() {
+    api("metrics.live", {}).then(function (data) {
+      renderLive(data.metrics || {});
+    }).catch(function () { /* el panel se está reiniciando: mantener el último valor */ });
+  }
+
+  function startLive() {
+    pollLive();
+    if (S.liveTimer) clearInterval(S.liveTimer);
+    S.liveTimer = setInterval(function () {
+      if (document.hidden) return;
+      pollLive();
+    }, 2000);
   }
 
   function refreshState(force, silent) {
@@ -877,6 +937,7 @@
         var selOpt = null;
         for (var s2 = 0; s2 < options.length; s2++) if (options[s2].id === ui.optionId) selOpt = options[s2];
         if (selOpt && selOpt.mode === "wsl") h2 += '<p class="small mt-sm" style="color:var(--warn)">' + esc(t("clients.wslNote")) + "</p>";
+        h2 += '<p class="small mt-sm muted">' + esc(t("clients.isolatedNote")) + "</p>";
       } else {
         h2 += '<p class="small muted">' + esc(t("clients.noOptions")) + "</p>";
       }
@@ -1342,14 +1403,17 @@
         return;
       }
       case "client-browse": {
+        if (S.pending) { toast(t("clients.waitPrev"), "info"); return; }
         var ui = clientUi(d.client);
         return withPending(function () {
           return api("clients.pick_folder", { initial: ui.project || S.state.projects_dir }).then(function (res) {
             if (res.path) { ui.project = res.path; ui.projectMode = "existing"; if (S.tab === "clients") render(); }
+            else toast(t("clients.projectPickCancelled"), "info");
           });
         })();
       }
       case "client-launch": {
+        if (S.pending) { toast(t("clients.waitPrev"), "info"); return; }
         var name = d.client;
         var info = (S.state.clients.items || {})[name] || {};
         var cui = clientUi(name);

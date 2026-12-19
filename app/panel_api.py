@@ -319,7 +319,12 @@ def _clients_info(lang: str) -> dict:
             ver = p.get("version") or ""
             opts.append({"id": "portable", "mode": "portable", "distro": None, "path": None,
                          "label": f"{meta['name']} portable" + (f" {ver}" if ver else "")})
+        bin_norm = os.path.normcase(p["binary"]) if p.get("binary") else ""
+        ver_dir = os.path.dirname(bin_norm) if bin_norm else ""
         for i, r in enumerate(rows):
+            rpath = r.get("path") or ""
+            if r.get("mode") == "system" and ver_dir and os.path.normcase(rpath).startswith(ver_dir):
+                continue  # el binario portable aparece como "sistema" por el PATH; no duplicar
             if r.get("mode") == "wsl":
                 label = f"WSL · {r.get('distro')} · {r.get('path')}"
             else:
@@ -758,14 +763,24 @@ def op_clients_update(args: dict) -> dict:
 def op_clients_launch(args: dict) -> dict:
     cfg = load_settings()
     lang = language(cfg)
-    res = clients.launch(
-        client=str(args.get("client") or ""),
-        mode=str(args.get("mode") or "portable"),
-        distro=args.get("distro"),
-        project=args.get("project"),
-        create_name=args.get("create_name"),
-        cfg=cfg, lang=lang,
-    )
+    _setup_logging()
+    try:
+        res = clients.launch(
+            client=str(args.get("client") or ""),
+            mode=str(args.get("mode") or "portable"),
+            distro=args.get("distro"),
+            project=args.get("project"),
+            create_name=args.get("create_name"),
+            cfg=cfg, lang=lang,
+        )
+    except Exception as e:
+        # todo intento de apertura queda registrado, también los que fallan
+        LOG.info("clientes.launch FALLO client=%s mode=%s: %s: %s",
+                 args.get("client"), args.get("mode"), type(e).__name__,
+                 getattr(e, "key", None) or str(e)[:200])
+        raise
+    LOG.info("clientes.launch ok client=%s mode=%s project=%s pid=%s",
+             args.get("client"), args.get("mode"), res.get("project"), res.get("pid"))
     text = _tr("ok.client_launched", lang, project=res.get("project"))
     if res.get("updated"):
         text += f" ({_tr('ok.updated', lang)}: {res['updated']})"
@@ -774,9 +789,22 @@ def op_clients_launch(args: dict) -> dict:
 
 def op_clients_pick_folder(args: dict) -> dict:
     lang = language()
-    path = clients.pick_folder(title="AutoServer AI · " + ("Carpeta del proyecto" if lang == "es" else "Project folder"),
-                               initial=args.get("initial") or str(ROOT / "projects"))
+    _setup_logging()
+    try:
+        path = clients.pick_folder(title="AutoServer AI · " + ("Carpeta del proyecto" if lang == "es" else "Project folder"),
+                                   initial=args.get("initial") or str(ROOT / "projects"))
+    except Exception as e:
+        LOG.info("clientes.pick_folder FALLO: %s: %s", type(e).__name__,
+                 (getattr(e, "kw", {}) or {}).get("detail") or str(e)[:200])
+        raise
+    LOG.info("clientes.pick_folder -> %s", path or "(cancelado)")
     return {"ok": True, "path": path}
+
+
+def op_metrics_live(args: dict) -> dict:
+    """Métricas en vivo (GPU, CPU, RAM, disco, tok/s) para la barra superior del panel."""
+    import live
+    return {"ok": True, "metrics": live.metrics()}
 
 
 # --------------------------------------------------------------------- red / chat
@@ -1012,6 +1040,7 @@ OPERATIONS = {
     "clients.update": op_clients_update,
     "clients.launch": op_clients_launch,
     "clients.pick_folder": op_clients_pick_folder,
+    "metrics.live": op_metrics_live,
     "lan.set": op_lan_set,
     "firewall.remove": op_firewall_remove,
     "tunnel.set": op_tunnel_set,

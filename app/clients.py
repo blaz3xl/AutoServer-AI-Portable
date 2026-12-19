@@ -352,6 +352,7 @@ def _opencode_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
 
 def _claude_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
     alias = cfg.get("alias") or DEFAULT_ALIAS
+    ctx = _context_info(cfg)
     root = _client_root("claude")
     cfgdir = root / "config"
     cfgdir.mkdir(parents=True, exist_ok=True)
@@ -367,6 +368,9 @@ def _claude_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
         "ANTHROPIC_DEFAULT_HAIKU_MODEL": alias,
         "ANTHROPIC_DEFAULT_SONNET_MODEL": alias,
         "ANTHROPIC_DEFAULT_OPUS_MODEL": alias,
+        # El alias local no es un id conocido por Claude Code: sin este aviso asume
+        # 1M de contexto y la sesión crece más allá del límite real del motor.
+        "CLAUDE_CODE_MAX_CONTEXT_TOKENS": str(ctx["context"]),
         "DISABLE_AUTOUPDATER": "1",
         "DISABLE_TELEMETRY": "1",
         "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
@@ -555,6 +559,20 @@ def _launch_posix(client: str, exe: str, project: str, cfg: dict, base_root: str
     raise installer.InstallError("err.runner", detail="no terminal emulator found / no hay emulador de terminal")
 
 
+def _died_instantly(proc: subprocess.Popen, timeout: float = 2.0) -> bool:
+    """True si el proceso terminó en los `timeout` segundos posteriores al abrirse.
+
+    Algunos clientes (p. ej. OpenCode) son de instancia única: si ya hay una
+    instancia activa, la nueva sale en silencio en pocos milisegundos y al
+    usuario le parece que "no pasa nada" al pulsar el botón de abrir.
+    """
+    try:
+        proc.wait(timeout=timeout)
+        return True
+    except subprocess.TimeoutExpired:
+        return False
+
+
 def launch(client: str, mode: str = "portable", distro: str | None = None, project: str | None = None,
            create_name: str | None = None, cfg: dict | None = None, lang: str = "es") -> dict:
     client = norm_client(client)
@@ -653,6 +671,10 @@ def launch(client: str, mode: str = "portable", distro: str | None = None, proje
                 proc = subprocess.Popen([exe], cwd=proj_s, env=env, creationflags=0x00000010, close_fds=True)
         except OSError as e:
             raise installer.InstallError("err.runner", detail=str(e)[:160])
+        if _died_instantly(proc):
+            # Murió al instante: casi seguro ya hay otra instancia de este cliente
+            # en ejecución. Antes esto parecía un botón que no hacía nada.
+            raise installer.InstallError("err.client_exited", client=display)
         return {"ok": True, "pid": proc.pid, "mode": "system", "project": proj_s, "updated": updated}
 
     res = _launch_posix(client, exe, proj_s, cfg, base_root)
@@ -663,6 +685,17 @@ def launch(client: str, mode: str = "portable", distro: str | None = None, proje
 # ---------------------------------------------------------------------------
 # Selector de carpeta (Windows)
 # ---------------------------------------------------------------------------
+def _powershell_exe() -> str:
+    """Ruta de powershell.exe sin depender del PATH del proceso del panel."""
+    found = shutil.which("powershell.exe")
+    if found:
+        return found
+    cand = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    if cand.is_file():
+        return str(cand)
+    return "powershell.exe"
+
+
 def pick_folder(title: str = "AutoServer AI", initial: str | None = None) -> str | None:
     if not IS_WIN:
         raise installer.InstallError("err.not_windows")
@@ -676,8 +709,9 @@ def pick_folder(title: str = "AutoServer AI", initial: str | None = None) -> str
         "$r = $d.ShowDialog($owner);"
         "if ($r -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($d.SelectedPath) }"
     )
-    code, out, err = run_capture(["powershell.exe", "-NoProfile", "-STA", "-Command", ps], timeout=300)
+    code, out, err = run_capture([_powershell_exe(), "-NoProfile", "-STA", "-Command", ps], timeout=300)
     if code != 0:
-        raise installer.InstallError("err.dialog")
+        detail = (err or out or "").strip()
+        raise installer.InstallError("err.dialog", detail=(detail or f"powershell exit {code}")[:200])
     path = (out or "").strip()
     return path or None
