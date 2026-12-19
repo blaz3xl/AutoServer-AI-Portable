@@ -11,7 +11,7 @@
 ### Características
 
 - 🖥️ **Un solo PC, todo local.** El modelo se ejecuta en tu máquina; nada sale a Internet (salvo las descargas que tú lances y el túnel opcional).
-- 🪟 **Panel nativo en Windows** (WPF) y **panel web multiplataforma** (Linux/macOS), bilingüe español/inglés.
+- 🌐 **Una sola interfaz para todos los sistemas**: el panel web (SPA) es idéntico en Windows, Linux y macOS, bilingüe español/inglés.
 - 🧠 **Motor Basalt** para GPUs NVIDIA Blackwell (series 50) y **llama.cpp GGUF** para cualquier hardware (CPU, CUDA, Metal en macOS).
 - 🔍 **Asesor de modelos**: analiza tu hardware (GPU, VRAM, RAM, disco) y recomienda modelos, con requisitos indicados entre paréntesis en cada modelo y cuantización.
 - 🔎 **Búsqueda de modelos** en Hugging Face, GitHub y Google, con instalación directa de cuantizaciones GGUF.
@@ -27,9 +27,7 @@
 1. Copia la carpeta `AutoServer-AI-Portable` a donde quieras (p. ej. `C:\AutoServer-AI`).
 2. Doble clic en **`Start-AutoServer-AI.cmd`**.
    La primera vez se descarga un Python embebido (con verificación SHA-256) y crea el acceso directo **AutoServer AI** en el escritorio.
-3. Se abre el panel nativo. Desde ahí puedes instalar el motor, descargar un modelo, activarlo y compartir el chat.
-
-> ¿Prefieres el panel web? Ejecuta `Start-AutoServer-AI.cmd --web` (o usa el botón del panel WPF).
+3. Se abre el panel de control en tu navegador. Desde ahí puedes instalar el motor, descargar un modelo, activarlo y compartir el chat.
 
 #### Linux / macOS
 
@@ -37,6 +35,13 @@
 2. Ejecuta `./AutoServer-AI.sh` (o doble clic en `AutoServer-AI.command` en macOS).
    Necesita Python 3.12+ en el sistema (`sudo apt install python3 python3-venv` en Debian/Ubuntu).
 3. Se abre el panel web en tu navegador y se crea el acceso directo de escritorio.
+
+### Cómo se enciende y se apaga
+
+- **Encender**: doble clic en el lanzador (o el acceso directo de escritorio) → arranca el panel y abre el navegador. En el panel: **▶ Iniciar servidor** (gateway + motor + túnel; el resto es interno).
+- **Apagar**: el botón **■ Detener** para el servidor; **«Apagar todo»** (en Inicio) corta servidor, túnel y panel de una vez. No deja procesos huérfanos en ningún sistema.
+- **Cerrar la pestaña del navegador NO apaga el servidor**: el chat público y el túnel siguen funcionando. Usa «Apagar todo» para cortarlo.
+- Último recurso si algo se queda colgado: `runtime\python.exe app\cli.py stop` (parada total).
 
 ### Desinstalar
 
@@ -70,8 +75,8 @@ AutoServer-AI-Portable/
 ├── AutoServer-AI.sh / .command  # arranque Linux/macOS
 ├── Desinstalar-AutoServer-AI.*  # desinstaladores
 ├── app/                         # Python (daemon, gateway, panel, clientes…)
-├── dashboard/ + scripts/        # panel WPF de Windows
-├── web/                         # panel web (SPA) y chatbot público
+├── scripts/                     # scripts de arranque de Windows
+├── web/                         # panel web (SPA, única interfaz) y chatbot público
 ├── catalog/ + profiles/         # catálogo de modelos y perfiles verificados
 ├── assets/                      # iconos
 ├── tests/                       # pruebas aisladas (no tocan instalaciones reales)
@@ -98,7 +103,7 @@ Las pruebas usan copias temporales (`AUTOSERVER_ROOT`) y nunca tocan una instala
 ### Features
 
 - 🖥️ **One PC, everything local.** The model runs on your machine; nothing leaves it (except downloads you trigger and the optional tunnel).
-- 🪟 **Native panel on Windows** (WPF) and **cross-platform web panel** (Linux/macOS), bilingual Spanish/English.
+- 🌐 **One single interface on every OS**: the web panel (SPA) is identical on Windows, Linux and macOS, bilingual Spanish/English.
 - 🧠 **Basalt engine** for NVIDIA Blackwell GPUs (50 series) and **llama.cpp GGUF** for any hardware (CPU, CUDA, Metal on macOS).
 - 🔍 **Model advisor**: analyzes your hardware (GPU, VRAM, RAM, disk) and recommends models, with requirements shown in parentheses for every model and quantization.
 - 🔎 **Model search** across Hugging Face, GitHub and Google, with direct GGUF quantization installs.
@@ -114,9 +119,7 @@ Las pruebas usan copias temporales (`AUTOSERVER_ROOT`) y nunca tocan una instala
 1. Copy the `AutoServer-AI-Portable` folder anywhere (e.g. `C:\AutoServer-AI`).
 2. Double-click **`Start-AutoServer-AI.cmd`**.
    The first run downloads an embedded Python (SHA-256 verified) and creates the **AutoServer AI** desktop shortcut.
-3. The native panel opens. From there you can install the engine, download a model, activate it and share the chat.
-
-> Prefer the web panel? Run `Start-AutoServer-AI.cmd --web` (or use the button inside the WPF panel).
+3. The control panel opens in your browser. From there you can install the engine, download a model, activate it and share the chat.
 
 #### Linux / macOS
 
@@ -124,6 +127,13 @@ Las pruebas usan copias temporales (`AUTOSERVER_ROOT`) y nunca tocan una instala
 2. Run `./AutoServer-AI.sh` (or double-click `AutoServer-AI.command` on macOS).
    Needs Python 3.12+ on the system (`sudo apt install python3 python3-venv` on Debian/Ubuntu).
 3. The web panel opens in your browser and a desktop shortcut is created.
+
+### How it starts and stops
+
+- **Start**: double-click the launcher (or the desktop shortcut) → the panel starts and your browser opens. In the panel: **▶ Start server** (gateway + engine + tunnel; the rest is internal).
+- **Stop**: **■ Stop** stops the server; **"Shut everything down"** (on Home) cuts the server, tunnel and panel at once. No orphan processes on any OS.
+- **Closing the browser tab does NOT stop the server**: the public chat and tunnel keep working. Use "Shut everything down" to cut it.
+- Last resort if anything hangs: `runtime\python.exe app\cli.py stop` (full stop).
 
 ### Uninstall
 
@@ -157,8 +167,8 @@ AutoServer-AI-Portable/
 ├── AutoServer-AI.sh / .command  # Linux/macOS launcher
 ├── Desinstalar-AutoServer-AI.*  # uninstallers
 ├── app/                         # Python (daemon, gateway, panel, clients…)
-├── dashboard/ + scripts/        # Windows WPF panel
-├── web/                         # web panel (SPA) and public chatbot
+├── scripts/                     # Windows bootstrap scripts
+├── web/                         # web panel (SPA, the only UI) and public chatbot
 ├── catalog/ + profiles/         # model catalog and verified profiles
 ├── assets/                      # icons
 ├── tests/                       # isolated tests (never touch real installs)

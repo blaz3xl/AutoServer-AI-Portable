@@ -524,6 +524,11 @@
     }
     h += "</div>";
 
+    // --- cierre: cerrar la pestaña NO apaga el servidor; "Apagar todo" sí
+    h += '<div class="row mt-sm" style="justify-content:space-between;align-items:center;gap:10px">' +
+      '<span class="small dim grow">' + esc(t("home.server.tabNote")) + "</span>" +
+      '<button type="button" class="btn danger small" data-act="quit-panel">' + esc(t("home.server.quitAll")) + "</button></div>";
+
     // --- API
     var keyVal = (S.keyShown && S.key) ? S.key : t("home.api.keyHidden");
     var apiCard = '<div class="card"><div class="card-head"><h2>' + esc(t("home.api.title")) + "</h2></div>" +

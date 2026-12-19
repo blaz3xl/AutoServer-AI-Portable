@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -342,6 +343,47 @@ try:
         as_core.save_json(root / "state" / "stop.json", {"at": time.time()})
         th2.join(timeout=20)
         R.check("daemon 2 parado", not th2.is_alive())
+
+        # --- "Apagar todo" (panel.quit): mata daemon + motor + túnel, cero huérfanos
+        panel_api = app["panel_api"]
+        tunnel_mod = app["tunnel"]
+
+        def spawn_sleeper():
+            # como el producto: cada proceso gestionado tiene su propio grupo
+            # (daemon detached, engine y túnel con start_new_session), para que
+            # kill_pid(tree=True) por grupo no toque a quien lo lanza.
+            return subprocess.Popen([sys.executable, "-B", "-c", "import time; time.sleep(600)"],
+                                    start_new_session=True)
+
+        fake_daemon = spawn_sleeper()
+        fake_engine = spawn_sleeper()
+        fake_tunnel = spawn_sleeper()
+        try:
+            as_core.save_json(dst, {"pid": fake_daemon.pid, "engine_pid": fake_engine.pid,
+                                    "status": "ready", "model_id": "m", "pack_id": "p"})
+            tunnel_mod.write_state(status="starting", pid=fake_tunnel.pid,
+                                   base="https://ejemplo.trycloudflare.com", url=None)
+            res = panel_api._stop_daemon(timeout=8.0)
+            R.check("panel.quit detuvo", bool(res.get("stopped")), res)
+            dead = True
+            for p in (fake_daemon, fake_engine, fake_tunnel):
+                try:
+                    p.wait(timeout=6)
+                except subprocess.TimeoutExpired:
+                    dead = False
+            R.check("apagar todo sin huérfanos", dead and not as_core.pid_alive(fake_daemon.pid))
+            tst2 = tunnel_mod.read_state()
+            R.check("túnel marcado detenido", tst2.get("status") == "stopped" and not tst2.get("pid"), tst2)
+            dst2 = as_core.read_json(dst, {}) or {}
+            R.check("daemon.json reiniciado", dst2.get("status") == "stopped" and not dst2.get("pid"), dst2)
+        finally:
+            for p in (fake_daemon, fake_engine, fake_tunnel):
+                if p.poll() is None:
+                    try:
+                        p.kill()
+                        p.wait(timeout=5)
+                    except Exception:
+                        pass
     finally:
         runners.build_launch = orig_build
         with __import__("contextlib").suppress(Exception):

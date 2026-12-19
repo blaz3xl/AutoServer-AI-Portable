@@ -25,19 +25,8 @@ if not exist "%AS_ROOT%\state\shortcut.done" (
   echo ok> "%AS_ROOT%\state\shortcut.done"
 )
 
-if /i "%~1"=="--web" goto web
-if /i "%~1"=="--no-wpf" goto web
-
-rem Panel nativo de Windows (WPF); incluye boton para abrir el panel web completo
-net session >nul 2>&1
-if errorlevel 1 (
-  rem sin privilegios: el panel WPF no necesita administrador
-) 
-powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File "%AS_ROOT%\scripts\Show-Dashboard.ps1" -Root "%AS_ROOT%"
-if errorlevel 1 goto web
-exit /b 0
-
-:web
+rem Unica interfaz (igual en Windows, Linux y macOS): arranca el panel y abre el navegador.
+rem Cerrar la pestana no apaga el servidor; para apagarlo todo hay un boton en el panel.
 "%AS_PY%" -B "%AS_ROOT%\app\cli.py" open-panel
 if errorlevel 1 (
   echo.
