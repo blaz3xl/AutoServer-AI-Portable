@@ -221,6 +221,7 @@ def build_launch(pack_id: str | None, cfg: dict, engine_port: int, key_path: str
     key_path = str(key_path)
     if engine == "basalt":
         d = installer.basalt_launch_dir()
+        installer.ensure_runtime_pth()  # auto-reparación: ._pth sin rutas del motor rompe serve/doctor.py
         exe = d / "bin" / client_bin("basalt")
         conf, meta = basalt_config(model, pack, cfg, engine_port)
         conf_path = STATE / "basalt.json"

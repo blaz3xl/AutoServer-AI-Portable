@@ -40,6 +40,9 @@ def make_root() -> Path:
     (dst / "app" / "__pycache__").mkdir(parents=True, exist_ok=True)
     # La copia no debe heredar secretos ni estado de procesos de una
     # instalación real: el root de pruebas arranca como instalación nueva.
+    # config/ (server.json con token de chat, credential.dpapi, tls/) no se
+    # versiona: en una instalación nueva no existe y se recrea con valores por defecto.
+    shutil.rmtree(dst / "config", ignore_errors=True)
     for name in ("panel.token", "internal.key", "daemon.json", "job.json",
                  "progress.json", "panel.json", "engines.json", "basalt.json"):
         with contextlib.suppress(OSError):

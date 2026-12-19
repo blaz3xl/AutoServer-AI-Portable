@@ -477,6 +477,7 @@ def install_basalt(lang: str = "es") -> dict:
                 setup_windows_embed(zipf)
     install_python_deps()
     _replace_dir(tmp, ENGINE_DIR)
+    ensure_runtime_pth()  # repara ._pth de instalaciones anteriores sin las rutas del motor
     d = basalt_launch_dir()
     _is_exec(d / "bin" / client_bin("basalt"))
     _is_exec(d / "bin" / client_bin("basalt-bench"))
@@ -516,20 +517,46 @@ def _extract_libs(archive: Path, dest: Path) -> list[str]:
     return out
 
 
+def _pth_engine_lines() -> list[str]:
+    """Rutas de engine/ que el Python embebible necesita en sys.path. Con un ._pth presente
+    Windows ignora PYTHONPATH y el cwd, así que sin estas líneas `basalt serve` no puede
+    importar el paquete serve (falla serve/doctor.py con ModuleNotFoundError)."""
+    return ["../engine", "../engine/serve", "../engine/tools"]
+
+
+def ensure_runtime_pth() -> list[str]:
+    """Garantiza que todo runtime/python*._pth tenga site-packages, import site y las rutas
+    del motor. Idempotente: devuelve los nombres de los archivos que modificó."""
+    rt = ROOT / "runtime"
+    changed: list[str] = []
+    for pth in sorted(rt.glob("python*._pth")):
+        try:
+            lines = pth.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            continue
+        out = list(lines)
+        if "Lib\\site-packages" not in out and "Lib/site-packages" not in out:
+            out.append("Lib\\site-packages")
+        if not any(x.strip() == "import site" for x in out):
+            out = [("import site" if x.strip() == "#import site" else x) for x in out]
+            if not any(x.strip() == "import site" for x in out):
+                out.append("import site")
+        for extra in _pth_engine_lines():
+            if extra not in out:
+                out.append(extra)
+        if out != lines:
+            # write_text traduce \n a \r\n en Windows; unir con "\r\n" produciría \r\r\n.
+            pth.write_text("\n".join(out) + "\n", encoding="utf-8")
+            changed.append(pth.name)
+    return changed
+
+
 def setup_windows_embed(zip_path: Path) -> Path:
-    """Descomprime Python embebible en runtime/ y habilita Lib\\site-packages."""
+    """Descomprime Python embebible en runtime/ y habilita Lib\\site-packages y las rutas del motor."""
     rt = ROOT / "runtime"
     rt.mkdir(parents=True, exist_ok=True)
     safe_extract(zip_path, rt)
-    for pth in rt.glob("python*._pth"):
-        lines = pth.read_text(encoding="utf-8", errors="replace").splitlines()
-        if "Lib\\site-packages" not in lines and "Lib/site-packages" not in lines:
-            lines.append("Lib\\site-packages")
-        if "import site" not in lines:
-            lines = [("import site" if x.strip() == "#import site" else x) for x in lines]
-            if "import site" not in lines:
-                lines.append("import site")
-        pth.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    ensure_runtime_pth()
     (rt / "Lib" / "site-packages").mkdir(parents=True, exist_ok=True)
     return rt / "python.exe"
 

@@ -66,7 +66,7 @@ try {
     Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }
 
-# Habilitar Lib\site-packages en el archivo ._pth del Python embebible
+# Habilitar Lib\site-packages y las rutas del engine en el archivo ._pth del Python embebible
 Get-ChildItem -LiteralPath $rt -Filter 'python*._pth' | ForEach-Object {
     $lines = @(Get-Content -LiteralPath $_.FullName)
     $out = New-Object System.Collections.Generic.List[string]
@@ -77,6 +77,11 @@ Get-ChildItem -LiteralPath $rt -Filter 'python*._pth' | ForEach-Object {
     }
     if (-not $hasSite) { $out.Add('import site') }
     if (-not ($out | Where-Object { $_ -match 'Lib[\\/]site-packages' })) { $out.Add('Lib\site-packages') }
+    # Sin estas rutas, con ._pth presente (ignora PYTHONPATH/cwd), `basalt serve`
+    # no encuentra el paquete serve y serve/doctor.py falla al arrancar.
+    foreach ($extra in @('../engine', '../engine/serve', '../engine/tools')) {
+        if ($out -notcontains $extra) { $out.Add($extra) }
+    }
     Set-Content -LiteralPath $_.FullName -Value $out -Encoding ASCII
 }
 New-Item -ItemType Directory -Force -Path (Join-Path $rt 'Lib\site-packages') | Out-Null

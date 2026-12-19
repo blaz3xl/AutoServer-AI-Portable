@@ -210,6 +210,20 @@ try:
     R.check("tar rechaza '..'", not (dest2.parent / "evil3.txt").exists())
     R.check("tar normaliza absoluto", not Path("/tmp/abs.txt").exists())
 
+    # --- ._pth del runtime embebido: rutas del motor
+    rt = root / "runtime"
+    rt.mkdir(parents=True, exist_ok=True)
+    pth = rt / "python312._pth"
+    pth.write_text("python312.zip\n.\n#import site\n", encoding="utf-8")
+    changed = installer.ensure_runtime_pth()
+    R.check("._pth reparado", changed == ["python312._pth"], changed)
+    lines = pth.read_text(encoding="utf-8").splitlines()
+    R.check("._pth con rutas del motor", all(x in lines for x in ("../engine", "../engine/serve", "../engine/tools")), lines)
+    R.check("._pth con site-packages", "import site" in lines and "Lib\\site-packages" in lines, lines)
+    R.check("._pth sin \\r\\r\\n", "\r\r" not in pth.read_bytes().decode("utf-8", "replace"))
+    before = pth.read_text(encoding="utf-8")
+    R.check("._pth idempotente", installer.ensure_runtime_pth() == [] and pth.read_text(encoding="utf-8") == before)
+
     # --- runners / perfiles
     profs = runners.profiles_list()
     R.check("perfiles verificados", len(profs) >= 1 and all(p.get("key") for p in profs))
