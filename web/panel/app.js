@@ -994,6 +994,7 @@
       '</select><span class="small dim">' + esc(t("settings.server.reasoningHint")) + "</span></div>" +
       '<div class="field mt"><label>' + esc(t("settings.server.alias")) + '</label><input class="input" id="setAlias" type="text" maxlength="40" value="' + esc(cfg.alias || "") + '"><span class="small dim">' + esc(t("settings.server.aliasHint")) + "</span></div>" +
       '<div class="field mt"><label>' + esc(t("settings.server.context")) + '</label><input class="input" id="setContext" type="number" min="4096" max="1048576" step="1024" value="' + esc(cfg.context || "") + '" placeholder="' + esc(t("common.auto") + " · " + ctxText(st.active.context)) + '"><span class="small dim">' + esc(t("settings.server.contextHint")) + "</span></div>" +
+      '<div class="field mt"><label>' + esc(t("settings.server.port")) + '</label><input class="input" id="setPort" type="number" min="1024" max="65535" step="1" value="' + esc(cfg.port || 8080) + '"><span class="small dim">' + esc(t("settings.server.portHint")) + "</span></div>" +
       '<div class="row mt"><button type="button" class="btn primary" data-act="settings-save-server">' + esc(t("settings.server.save")) + "</button></div></div>";
     h += "</div>";
 
@@ -1427,12 +1428,15 @@
         }
         var profVal = profEl ? profEl.value : (S.state.settings.profile || "auto");
         var reasVal = reasEl ? reasEl.value : "high";
+        var portEl = $("setPort");
+        var portVal = portEl ? parseInt(portEl.value, 10) : (S.state.settings.port || 8080);
+        if (!(portVal >= 1024 && portVal <= 65535)) { toast(t("settings.server.invalidPort"), "error"); return; }
         var cfg = S.state.settings;
         var willRestart = S.state.server.alive && (alias !== cfg.alias || ctx !== (cfg.context === undefined ? null : cfg.context) ||
-          profVal !== (cfg.profile || "auto") || reasVal !== (cfg.reasoning || "high"));
+          profVal !== (cfg.profile || "auto") || reasVal !== (cfg.reasoning || "high") || portVal !== (cfg.port || 8080));
         if (willRestart && !window.confirm(t("confirm.restartProfile"))) return;
         return withPending(function () {
-          return api("settings.set", { alias: alias, context: ctx, profile: profVal, reasoning: reasVal }).then(function (res) {
+          return api("settings.set", { alias: alias, context: ctx, profile: profVal, reasoning: reasVal, port: portVal }).then(function (res) {
             toast(res.text || t("job.done"), "ok");
             S.models = null; S.advisor = null;
             return refreshState(true, true);

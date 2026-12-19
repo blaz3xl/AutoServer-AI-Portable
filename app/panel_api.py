@@ -924,6 +924,13 @@ def op_settings_set(args: dict) -> dict:
                 cfg["context"] = nv
                 needs_restart = True
                 saved = True
+        elif k == "port":
+            if not isinstance(v, int) or isinstance(v, bool) or not (1024 <= v <= 65535):
+                raise ApiError(400, "err.settings", detail="port")
+            if cfg.get("port") != v:
+                cfg["port"] = v
+                needs_restart = True
+                saved = True
         elif k == "chat":
             if not isinstance(v, dict):
                 raise ApiError(400, "err.settings", detail="chat")
