@@ -1,0 +1,29 @@
+# --- Entorno de ejecución (se crea en el primer uso; no se versiona) ---
+runtime/
+engine/
+model/
+state/
+logs/
+config/
+cache/
+data/
+client/
+projects/
+tools/cloudflared/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# --- Editores / SO ---
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Secretos nunca al repo ---
+*.key
+*.token
+state/

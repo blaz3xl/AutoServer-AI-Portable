@@ -1,0 +1,3906 @@
+{
+ "schema": 1,
+ "generated": "2026-12-19",
+ "models": [
+  {
+   "id": "qwen4-35b-a3b",
+   "family": "Qwen4-35B-A3B",
+   "vendor": "Alibaba · Qwen",
+   "license": "Apache-2.0",
+   "model_type": "moe",
+   "params_b": 35,
+   "active_b": 3,
+   "notes": {
+    "es": "Modelo estrella por defecto: MoE de 35B con 3B activos y borrador DFlash 2. Máxima velocidad y calidad en NVIDIA Blackwell.",
+    "en": "Default flagship: 35B MoE with 3B active and DFlash 2 drafter. Top speed and quality on NVIDIA Blackwell."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "nvfp4-basalt",
+     "label": "NVFP4 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen4-35B-A3B-Basalt",
+     "files": [
+      {
+       "path": "Qwen4-35B-A3B-NVFP4.basalt",
+       "size": 34384266513,
+       "sha256": "09bc931b1a7b8e2544fcc2b9d8c567f72e778fd4b4cbad0d7c21f7a74e3d07c0"
+      }
+     ],
+     "primary": "Qwen4-35B-A3B-NVFP4.basalt",
+     "download_bytes": 34384266513,
+     "requirements": {
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 45,
+      "mode": "moe"
+     },
+     "context": null,
+     "output": 8192,
+     "basalt": {
+      "uses_verified_profile": true,
+      "engine": {
+       "kv": "int8",
+       "drafter": "dflash2",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 832,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "vision": "off",
+       "reasoning-effort": "high"
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "qwen4-35b-a3b--stq-2.0bpw-basalt",
+     "label": "STQ 2.0 bpw (6-8 GB) · Basalt",
+     "engine": "basalt",
+     "format": "basalt-stq",
+     "source": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+     "files": [
+      {
+       "path": "Qwen4-35B-A3B-STQ-2.000bpw-6GB-8GB.basalt",
+       "size": 24484660676,
+       "sha256": "41ad456ae5041dcb445e7176f10ad5f04c5b05e569d8eaa1a2ee0eee07662985"
+      }
+     ],
+     "primary": "Qwen4-35B-A3B-STQ-2.000bpw-6GB-8GB.basalt",
+     "download_bytes": 24484660676,
+     "requirements": {
+      "min_vram_gb": 6,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 35,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "nvfp4",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072,
+       "drafter": "mtp"
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen4-35b-a3b--stq-2.5bpw-basalt",
+     "label": "STQ 2.5 bpw (8 GB) · Basalt",
+     "engine": "basalt",
+     "format": "basalt-stq",
+     "source": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+     "files": [
+      {
+       "path": "Qwen4-35B-A3B-STQ-2.500bpw-8GB.basalt",
+       "size": 26497926593,
+       "sha256": "2b43b76944a5e5f2f2403db5a8868b5981d1a39c7733f8aa27f47525dae49d87"
+      }
+     ],
+     "primary": "Qwen4-35B-A3B-STQ-2.500bpw-8GB.basalt",
+     "download_bytes": 26497926593,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 38,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "nvfp4",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072,
+       "drafter": "mtp"
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen4-35b-a3b--stq-2.75bpw-basalt",
+     "label": "STQ 2.75 bpw (12 GB) · Basalt",
+     "engine": "basalt",
+     "format": "basalt-stq",
+     "source": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+     "files": [
+      {
+       "path": "Qwen4-35B-A3B-STQ-2.750bpw-12GB.basalt",
+       "size": 27504559555,
+       "sha256": "59da9b6fe58703615bb3c912536e3465d3b95000a357cabf30a267a2c9f8cfbf"
+      }
+     ],
+     "primary": "Qwen4-35B-A3B-STQ-2.750bpw-12GB.basalt",
+     "download_bytes": 27504559555,
+     "requirements": {
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 39,
+      "mode": "moe"
+     },
+     "context": 131072,
+     "output": 8192,
+     "basalt": {
+      "context": 131072,
+      "output": 8192,
+      "engine": {
+       "kv": "nvfp4",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen4-35b-a3b--stq-3.0bpw-basalt",
+     "label": "STQ 3.0 bpw (16 GB) · Basalt",
+     "engine": "basalt",
+     "format": "basalt-stq",
+     "source": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+     "files": [
+      {
+       "path": "Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt",
+       "size": 28511192485,
+       "sha256": "14b16ffb561d76d23ea2adb5700294f5392e88f6ac3ac967667fb97207a6457b"
+      }
+     ],
+     "primary": "Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt",
+     "download_bytes": 28511192485,
+     "requirements": {
+      "min_vram_gb": 16,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 40,
+      "mode": "moe"
+     },
+     "context": 131072,
+     "output": 8192,
+     "basalt": {
+      "context": 131072,
+      "output": 8192,
+      "engine": {
+       "kv": "nvfp4",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen4-35b-a3b--stq-4.0bpw-basalt",
+     "label": "STQ 4.0 bpw (24 GB) · Basalt",
+     "engine": "basalt",
+     "format": "basalt-stq",
+     "source": "florian862-art/Qwen4-35B-A3B-STQ-Basalt",
+     "files": [
+      {
+       "path": "Qwen4-35B-A3B-STQ-4.000bpw-24GB.basalt",
+       "size": 32537724296,
+       "sha256": "c9ae003c1aac2af2afe771a63830e9cc8651805addd3cf2baf85a521e4a517cd"
+      }
+     ],
+     "primary": "Qwen4-35B-A3B-STQ-4.000bpw-24GB.basalt",
+     "download_bytes": 32537724296,
+     "requirements": {
+      "min_vram_gb": 24,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 44,
+      "mode": "moe"
+     },
+     "context": 131072,
+     "output": 8192,
+     "basalt": {
+      "context": 131072,
+      "output": 8192,
+      "engine": {
+       "kv": "nvfp4",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen4-35b-a3b--mxfp8-basalt",
+     "label": "MXFP8 · Basalt (máxima calidad)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen4-35B-A3B-Basalt",
+     "files": [
+      {
+       "path": "Qwen4-35B-A3B-MXFP8.basalt",
+       "size": 61871688510,
+       "sha256": "70435cdeaa6df633b8244d4b0ae115926338e8c713f7007f22d8def74e6b73c6"
+      }
+     ],
+     "primary": "Qwen4-35B-A3B-MXFP8.basalt",
+     "download_bytes": 61871688510,
+     "requirements": {
+      "min_vram_gb": 24,
+      "min_ram_gb": 64,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 77,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "vision": "off",
+       "reasoning-effort": "high"
+      }
+     },
+     "default": false
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-iq1-s",
+     "label": "GGUF UD-IQ1_S · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ1_S",
+     "source": "unsloth/Qwen4-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
+       "size": 9752076384,
+       "sha256": "4356054864a5999aabbf931e13198f0c05bc3e9a65f95ab625caa412a2ce25ee"
+      },
+      {
+       "path": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-IQ1_S/Qwen4-35B-A3B-UD-IQ1_S-00001-of-00002.gguf",
+     "download_bytes": 21272334624,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 35,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ1_S"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/Qwen4-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+       "size": 16161538144,
+       "sha256": "f24fad17c2c44302e95b501338790ab60b71da283e91460c4222a420cf01d406"
+      },
+      {
+       "path": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-Q2_K_XL/Qwen4-35B-A3B-UD-Q2_K_XL-00001-of-00002.gguf",
+     "download_bytes": 27681796384,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 16,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 42,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/Qwen4-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+       "size": 19360743520,
+       "sha256": "8f74f0d5a9dda914c5dc2046249002d529cdbb84155559514921779d68b61810"
+      },
+      {
+       "path": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-Q3_K_XL/Qwen4-35B-A3B-UD-Q3_K_XL-00001-of-00002.gguf",
+     "download_bytes": 30881001760,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 16,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 46,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q4-k-m",
+     "label": "GGUF UD-Q4_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_M",
+     "source": "unsloth/Qwen4-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+       "size": 23664328800,
+       "sha256": "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433"
+      },
+      {
+       "path": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+     "download_bytes": 35184587040,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 64,
+      "disk_gb": 51,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_M"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q5-k-m",
+     "label": "GGUF UD-Q5_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_M",
+     "source": "unsloth/Qwen4-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
+       "size": 27017822816,
+       "sha256": "c771c1adb2327a9948a272853e727b2e416a2e8f05b1f2dd4dfc73a9cb05db5d"
+      },
+      {
+       "path": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00002-of-00002.gguf",
+       "size": 15360344256,
+       "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
+      }
+     ],
+     "primary": "UD-Q5_K_M/Qwen4-35B-A3B-UD-Q5_K_M-00001-of-00002.gguf",
+     "download_bytes": 42378167072,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 64,
+      "cpu_only_ram_gb": 64,
+      "disk_gb": 59,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_M"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q6-k-xl",
+     "label": "GGUF UD-Q6_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q6_K_XL",
+     "source": "unsloth/Qwen4-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
+       "size": 30450999392,
+       "sha256": "106ea147064cf7844dd3c078c294542cdf71280bb71cd9fed33a3cfebbf41f33"
+      },
+      {
+       "path": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00002-of-00002.gguf",
+       "size": 21760487616,
+       "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+      }
+     ],
+     "primary": "UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf",
+     "download_bytes": 52211487008,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 64,
+      "cpu_only_ram_gb": 96,
+      "disk_gb": 71,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q6_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q8-k-xl",
+     "label": "GGUF UD-Q8_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q8_K_XL",
+     "source": "unsloth/Qwen4-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+       "size": 40530169952,
+       "sha256": "30782cc438e6bf541166a1794252426276413fcb038ad1acd742ebc543011ee8"
+      },
+      {
+       "path": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf",
+       "size": 21760487616,
+       "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+      }
+     ],
+     "primary": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+     "download_bytes": 62290657568,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 96,
+      "cpu_only_ram_gb": 96,
+      "disk_gb": 82,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q8_K_XL"
+    }
+   ]
+  },
+  {
+   "id": "qwen3.8-flash-next",
+   "family": "Qwen3.8-Flash-Next",
+   "vendor": "Alibaba · Qwen",
+   "license": "Qwen (other)",
+   "model_type": "moe",
+   "params_b": null,
+   "active_b": null,
+   "notes": {
+    "es": "Modelo gigante de contexto largo (MoE). Necesita mucha RAM; los packs pequeños caben en 8 GB de VRAM.",
+    "en": "Giant long-context MoE model. Needs lots of RAM; small packs fit in 8 GB of VRAM."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Qwen3.8-Flash-Next-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "qwen3.8-flash-next--basalt-ud-iq1-s",
+     "label": "UD-IQ1_S · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-UD-IQ1_S.basalt",
+       "size": 70405386113,
+       "sha256": "7ff1ff8aad98cb3f5a8373081ccecf06d5dea7e920e0d461b009d65fce1cdc46"
+      }
+     ],
+     "primary": "Qwen3.8-FN-UD-IQ1_S.basalt",
+     "download_bytes": 70405386113,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 64,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 86,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-ud-iq1-m",
+     "label": "UD-IQ1_M · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-UD-IQ1_M.basalt",
+       "size": 72032776054,
+       "sha256": "0294ab379c96aa64c89b2c304e4c2069d3804976a30344d17549fdf1520debf9"
+      }
+     ],
+     "primary": "Qwen3.8-FN-UD-IQ1_M.basalt",
+     "download_bytes": 72032776054,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 64,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 88,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-ud-iq2-xs",
+     "label": "UD-IQ2_XS · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-UD-IQ2_XS.basalt",
+       "size": 79859347594,
+       "sha256": "ae1b92ab1380088be37f2c0b9a436b4249fe93dce4a7978529d59da549bd8a8e"
+      }
+     ],
+     "primary": "Qwen3.8-FN-UD-IQ2_XS.basalt",
+     "download_bytes": 79859347594,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 64,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 96,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-ud-iq3-xxs",
+     "label": "UD-IQ3_XXS · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-UD-IQ3_XXS.basalt",
+       "size": 87602085467,
+       "sha256": "b59b35000409e7a0f1ecaaae2d6c1cbbd4a933697183cffa4724f5dcf1dd9a11"
+      }
+     ],
+     "primary": "Qwen3.8-FN-UD-IQ3_XXS.basalt",
+     "download_bytes": 87602085467,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 96,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 105,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-ud-iq4-xs",
+     "label": "UD-IQ4_XS · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-UD-IQ4_XS.basalt",
+       "size": 97645345884,
+       "sha256": "e277c4326319f578b4095aecef2eb3c18efa58e01d7249af63570835ba8a9850"
+      }
+     ],
+     "primary": "Qwen3.8-FN-UD-IQ4_XS.basalt",
+     "download_bytes": 97645345884,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 96,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 116,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-ud-q4-k-xl",
+     "label": "UD-Q4_K_XL · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-UD-Q4_K_XL.basalt",
+       "size": 115307561176,
+       "sha256": "1e33bd4837ec26f5771509e3f8e2ab911af4562264e6fb8e0993d6711da00c01"
+      }
+     ],
+     "primary": "Qwen3.8-FN-UD-Q4_K_XL.basalt",
+     "download_bytes": 115307561176,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 96,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 135,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-nvfp4-dq6-k",
+     "label": "NVFP4-DQ6_K · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+       "size": 131681979197,
+       "sha256": "177f9b70c63ecd7efd17fc705ad85a8c8253d59e4f04dd10a001b556d15fad33"
+      }
+     ],
+     "primary": "Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+     "download_bytes": 131681979197,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 96,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 153,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-nvfp4-dq8",
+     "label": "NVFP4-DQ8 · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-NVFP4-DQ8.basalt",
+       "size": 132367747589,
+       "sha256": "c96e8f301df7156d0ee7cf6158dd210bbeec4ef8a80418a427826955d0e3fe69"
+      }
+     ],
+     "primary": "Qwen3.8-FN-NVFP4-DQ8.basalt",
+     "download_bytes": 132367747589,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 96,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 154,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-ud-q5-k-xl",
+     "label": "UD-Q5_K_XL · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-UD-Q5_K_XL.basalt",
+       "size": 162260697835,
+       "sha256": "16e353d1d1b96b8d8d9e3cef7bb6f05d890f3802d2c1b3226562cd360033f127"
+      }
+     ],
+     "primary": "Qwen3.8-FN-UD-Q5_K_XL.basalt",
+     "download_bytes": 162260697835,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 128,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 187,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-ud-q6-k-xl",
+     "label": "UD-Q6_K_XL · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-UD-Q6_K_XL.basalt",
+       "size": 173138625260,
+       "sha256": "a5da0dbc3ecc4924ec8452e9f3b00a99271fb06c458caddf1c9fadc97d16f550"
+      }
+     ],
+     "primary": "Qwen3.8-FN-UD-Q6_K_XL.basalt",
+     "download_bytes": 173138625260,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 128,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 199,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--basalt-q8-0",
+     "label": "Q8_0 · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-Flash-Next-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-FN-Q8_0.basalt",
+       "size": 192197543485,
+       "sha256": "6cf670388626b714934c977a65fd3b3dff53f124f3695f3eb361e032301e51df"
+      }
+     ],
+     "primary": "Qwen3.8-FN-Q8_0.basalt",
+     "download_bytes": 192197543485,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 192,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 220,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high",
+       "vision": "off"
+      }
+     }
+    },
+    {
+     "id": "qwen3.8-flash-next--gguf-ud-iq1-s",
+     "label": "GGUF UD-IQ1_S · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ1_S",
+     "source": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "files": [
+      {
+       "path": "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00002-of-00003.gguf",
+       "size": 37568095648,
+       "sha256": "7101e65fb6084e65c9e2c678291d8b6b62dfcce89c422958633cf5585a68cbb6"
+      },
+      {
+       "path": "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00003-of-00003.gguf",
+       "size": 28800138432,
+       "sha256": "05716382c280d999b81afff92b2d527fadbfd926ac225ffdc273f2d1d13331c6"
+      }
+     ],
+     "primary": "UD-IQ1_S/Qwen3.8-Flash-Next-UD-IQ1_S-00002-of-00003.gguf",
+     "download_bytes": 66368234080,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 96,
+      "cpu_only_ram_gb": 96,
+      "disk_gb": 87,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ1_S"
+    },
+    {
+     "id": "qwen3.8-flash-next--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "files": [
+      {
+       "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00002-of-00004.gguf",
+       "size": 49732486272,
+       "sha256": "a4782511810bb61bd6b3236607a0aad05b1bfa04b90356defd202bb17e7db16d"
+      },
+      {
+       "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00003-of-00004.gguf",
+       "size": 1037181344,
+       "sha256": "4dffc4a1cea7ad484f2d5c711b747840e459b040b636cc8ddaa524d01e60662e"
+      },
+      {
+       "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00004-of-00004.gguf",
+       "size": 28800138432,
+       "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+      }
+     ],
+     "primary": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00002-of-00004.gguf",
+     "download_bytes": 79569806048,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 96,
+      "cpu_only_ram_gb": 128,
+      "disk_gb": 102,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "qwen3.8-flash-next--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "files": [
+      {
+       "path": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00002-of-00004.gguf",
+       "size": 49742117248,
+       "sha256": "e954cb3044ae087a003ce8cc1631c9d40fe15ae64a8befcf4aa06457848c647c"
+      },
+      {
+       "path": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00003-of-00004.gguf",
+       "size": 10911746208,
+       "sha256": "fcce26b1e5e6e54559a7e7c2f8d6e37067ec695ff1f14bce662810bde78abe1f"
+      },
+      {
+       "path": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00004-of-00004.gguf",
+       "size": 28800138432,
+       "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+      }
+     ],
+     "primary": "UD-Q3_K_XL/Qwen3.8-Flash-Next-UD-Q3_K_XL-00002-of-00004.gguf",
+     "download_bytes": 89454001888,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 128,
+      "cpu_only_ram_gb": 128,
+      "disk_gb": 113,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "qwen3.8-flash-next--gguf-ud-q4-k-xl",
+     "label": "GGUF UD-Q4_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_XL",
+     "source": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "files": [
+      {
+       "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+       "size": 49720539552,
+       "sha256": "45792ae869072d8229384c51c7c73dd959e191505252b41dd71852d9746f5ce4"
+      },
+      {
+       "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+       "size": 32803030176,
+       "sha256": "8c76e79d444b16a663d9c8db54e585ed3b1da13eebd2619c37b0c355da803c82"
+      },
+      {
+       "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf",
+       "size": 28800138432,
+       "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36"
+      }
+     ],
+     "primary": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+     "download_bytes": 111323708160,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 128,
+      "cpu_only_ram_gb": 192,
+      "disk_gb": 139,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_XL"
+    },
+    {
+     "id": "qwen3.8-flash-next--gguf-ud-q5-k-xl",
+     "label": "GGUF UD-Q5_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_XL",
+     "source": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "files": [
+      {
+       "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00002-of-00006.gguf",
+       "size": 682434912,
+       "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+      },
+      {
+       "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00003-of-00006.gguf",
+       "size": 54400261312,
+       "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+      },
+      {
+       "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00004-of-00006.gguf",
+       "size": 49990245824,
+       "sha256": "9ee6bbe462e6830864382d629101490625b1c95afa15492b7ad550c7bed2dd13"
+      },
+      {
+       "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00005-of-00006.gguf",
+       "size": 49882416192,
+       "sha256": "0b2437f661f584030cb5aeb8fb1bb70f6422518a6746bfcc0304167c7b6b8beb"
+      },
+      {
+       "path": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00006-of-00006.gguf",
+       "size": 3320101792,
+       "sha256": "55dd96c5ad0863b06b6393151b9ad0ac727b8d58a62e02a296ca5d5ddbfee4a3"
+      }
+     ],
+     "primary": "UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00002-of-00006.gguf",
+     "download_bytes": 158275460032,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 192,
+      "cpu_only_ram_gb": 192,
+      "disk_gb": 193,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_XL"
+    },
+    {
+     "id": "qwen3.8-flash-next--gguf-ud-q6-k-xl",
+     "label": "GGUF UD-Q6_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q6_K_XL",
+     "source": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "files": [
+      {
+       "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00002-of-00006.gguf",
+       "size": 682434912,
+       "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+      },
+      {
+       "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00003-of-00006.gguf",
+       "size": 54400261312,
+       "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+      },
+      {
+       "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00004-of-00006.gguf",
+       "size": 49814108512,
+       "sha256": "0ea4b599880a5a52fcd9c188ba1443f646c69c96571904ddbd6a79246a01a997"
+      },
+      {
+       "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00005-of-00006.gguf",
+       "size": 49419317344,
+       "sha256": "9948e81ae8368144b135a7403d8c0f2cf9a6c2f9f692313865855b2832e696c9"
+      },
+      {
+       "path": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00006-of-00006.gguf",
+       "size": 14838313984,
+       "sha256": "e4ae255234f42b18012f6d6eec5bf615b57479b7e0a0233c47436a321ffeec3f"
+      }
+     ],
+     "primary": "UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00002-of-00006.gguf",
+     "download_bytes": 169154436064,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 192,
+      "cpu_only_ram_gb": 256,
+      "disk_gb": 205,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q6_K_XL"
+    },
+    {
+     "id": "qwen3.8-flash-next--gguf-q8-0",
+     "label": "GGUF Q8_0 · llama.cpp",
+     "engine": "llamacpp",
+     "format": "Q8_0",
+     "source": "unsloth/Qwen3.8-Flash-Next-GGUF",
+     "files": [
+      {
+       "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00002-of-00006.gguf",
+       "size": 682434912,
+       "sha256": "494ca4ed3dbf97bc28da88af3890b8877b9032f909812d00c0526a9ca5e91d2e"
+      },
+      {
+       "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00003-of-00006.gguf",
+       "size": 54400261312,
+       "sha256": "34efd79a80a1ce540a517a5d56171924b66ce1c38b04c904f17ad6d8ef17cf20"
+      },
+      {
+       "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00004-of-00006.gguf",
+       "size": 49446841216,
+       "sha256": "bfa634025fabbd2658bf7694bc80b90e571699c768723f844c934c7ef06c691a"
+      },
+      {
+       "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00005-of-00006.gguf",
+       "size": 49668930400,
+       "sha256": "232a8f14cc0fa4262e7efe8593774b136fe40909e39c7a020342ddaa27259a97"
+      },
+      {
+       "path": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00006-of-00006.gguf",
+       "size": 34015618784,
+       "sha256": "538a93bca918064983409a41187ad4c68640f9aced6f29564da8f551bf86d7a5"
+      }
+     ],
+     "primary": "Q8_0/Qwen3.8-Flash-Next-Q8_0-00002-of-00006.gguf",
+     "download_bytes": 188214086624,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 256,
+      "cpu_only_ram_gb": 256,
+      "disk_gb": 227,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "Q8_0"
+    }
+   ]
+  },
+  {
+   "id": "deepseek-v4.1-flash",
+   "family": "DeepSeek-V4.1-Flash",
+   "vendor": "DeepSeek",
+   "license": "MIT",
+   "model_type": "moe",
+   "params_b": null,
+   "active_b": null,
+   "notes": {
+    "es": "Modelo frontera de razonamiento (MoE) con borrador DSpark. Pensado para equipos con 128 GB de RAM o más.",
+    "en": "Frontier reasoning MoE model with DSpark drafter. Intended for machines with 128 GB of RAM or more."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "deepseek-v4.1-flash--ds1214-ud-iq1_m-basalt",
+     "label": "UD-IQ1_M · 1214 · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/DeepSeek-V4.1-Flash-1214-Basalt",
+     "files": [
+      {
+       "path": "DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt",
+       "size": 259957052610,
+       "sha256": "2417c22e6485749cff27a308d6816ef6a02f1ca95412877e2110f5709846b4c3"
+      }
+     ],
+     "primary": "DeepSeek-V4.1-Flash-1214-UD-IQ1_M.basalt",
+     "download_bytes": 259957052610,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 192,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 294,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      },
+      "model_options": {
+       "vision": "off",
+       "reasoning-effort": "high"
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "deepseek-v4.1-flash--ds1017-ud-iq1_m-basalt",
+     "label": "UD-IQ1_M · 1017 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+     "files": [
+      {
+       "path": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+       "size": 259973824987,
+       "sha256": "1cd706a3de0dca2623e7461c9eb2f4c916aa26a3ad9e3d90ee10e5730f8ae942"
+      }
+     ],
+     "primary": "DeepSeek-V4.1-Flash-1017-UD-IQ1_M.basalt",
+     "download_bytes": 259973824987,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 128,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 294,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      },
+      "model_options": {
+       "vision": "off",
+       "reasoning-effort": "high"
+      }
+     },
+     "default": false
+    },
+    {
+     "id": "deepseek-v4.1-flash--ds1017-ud-iq2_xxs-basalt",
+     "label": "UD-IQ2_XXS · 1017 · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+     "files": [
+      {
+       "path": "DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS.basalt",
+       "size": 285468901981,
+       "sha256": "eabdab67fbd95bac0880df91f463914b60d32902bbf95260f4fa0f6a252b7394"
+      }
+     ],
+     "primary": "DeepSeek-V4.1-Flash-1017-UD-IQ2_XXS.basalt",
+     "download_bytes": 285468901981,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 192,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 323,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      },
+      "model_options": {
+       "vision": "off",
+       "reasoning-effort": "high"
+      }
+     },
+     "default": false
+    },
+    {
+     "id": "deepseek-v4.1-flash--ds1017-nvfp4-basalt",
+     "label": "NVFP4 · 1017 · Basalt (máxima calidad)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/DeepSeek-V4.1-Flash-1017-Basalt",
+     "files": [
+      {
+       "path": "DeepSeek-V4.1-Flash-1017-NVFP4.basalt",
+       "size": 428417220228,
+       "sha256": "04869f69a98848114dc1a6cc5842165df6751623845f91eb27bb2f2389b6391c"
+      }
+     ],
+     "primary": "DeepSeek-V4.1-Flash-1017-NVFP4.basalt",
+     "download_bytes": 428417220228,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 384,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 480,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      },
+      "model_options": {
+       "vision": "off",
+       "reasoning-effort": "high"
+      }
+     },
+     "default": false
+    },
+    {
+     "id": "deepseek-v4.1-flash--ds1214-parts-basalt",
+     "label": "BF16 nativo (2 partes) · 1214 · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/DeepSeek-V4.1-Flash-1214-Basalt",
+     "files": [
+      {
+       "path": "DeepSeek-V4.1-Flash-1214-01.basalt",
+       "size": 288792511757,
+       "sha256": "8e4eff92411240ae426dbc2a4712b610317f6a013017bd6c6290af20fef9ad5c"
+      },
+      {
+       "path": "DeepSeek-V4.1-Flash-1214-02.basalt",
+       "size": 221954725700,
+       "sha256": "4ec246e59ccaec4e13e7825b71a477fcd34aeac5be2af86850e11d5b912b82e9"
+      }
+     ],
+     "primary": "DeepSeek-V4.1-Flash-1214-01.basalt",
+     "download_bytes": 510747237457,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 448,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 600,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      },
+      "model_options": {
+       "vision": "off",
+       "reasoning-effort": "high"
+      }
+     },
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "hy4-flash",
+   "family": "Hy4-flash",
+   "vendor": "Tencent · Hunyuan",
+   "license": "Tencent Hy License 1.0",
+   "model_type": "moe",
+   "params_b": null,
+   "active_b": null,
+   "notes": {
+    "es": "MoE enorme de Tencent con visión y borrador DFly2. Requiere 96–128 GB de RAM; la GPU solo pone pesos densos y caché.",
+    "en": "Huge Tencent MoE with vision and DFly2 drafter. Requires 96–128 GB RAM; the GPU only holds dense weights and cache."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Hy4-flash-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "hy4-flash--stq-4.0bpw-basalt",
+     "label": "STQ 4.0 bpw · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "florian862-art/Hy4-flash-STQ-Basalt",
+     "files": [
+      {
+       "path": "Hy4-Flash-STQ-4.000bpw-FullLDLQ.basalt",
+       "size": 148810208167,
+       "sha256": "661502dec5796a5e90532a8a0bc8903ca27c797ce164b37eb0a08daad54906f0"
+      }
+     ],
+     "primary": "Hy4-Flash-STQ-4.000bpw-FullLDLQ.basalt",
+     "download_bytes": 148810208167,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 96,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 172,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      },
+      "model_options": {
+       "reasoning-effort": "high"
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "hy4-flash--hybrid-q4-q3-basalt",
+     "label": "Hybrid 25L-Q4_K/16L-Q3_K · Basalt",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "florian862-art/Hy4-flash-Hybrid-Q4_K-Q3_K-Basalt",
+     "files": [
+      {
+       "path": "Hy4-flash-Hybrid-25L-Q4_K-16L-Q3_K.basalt",
+       "size": 150001043051,
+       "sha256": "d6113bf118a56eac8fb1c72ae06684f9be4b6ecefa8a3696239ea0aad8cdb879"
+      }
+     ],
+     "primary": "Hy4-flash-Hybrid-25L-Q4_K-16L-Q3_K.basalt",
+     "download_bytes": 150001043051,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 96,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 174,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      },
+      "model_options": {
+       "reasoning-effort": "high"
+      }
+     },
+     "default": false
+    },
+    {
+     "id": "hy4-flash--nvfp4-basalt",
+     "label": "NVFP4 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Hy4-flash-Basalt",
+     "files": [
+      {
+       "path": "Hy4-flash-NVFP4.basalt",
+       "size": 158746168309,
+       "sha256": "f719c779ed92235e74c40cbb5b1555d6007cf51c073d43ca8ff4eb7e9b340178"
+      }
+     ],
+     "primary": "Hy4-flash-NVFP4.basalt",
+     "download_bytes": 158746168309,
+     "requirements": {
+      "min_vram_gb": 8,
+      "min_ram_gb": 128,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 185,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      },
+      "model_options": {
+       "reasoning-effort": "high"
+      }
+     },
+     "default": false
+    }
+   ]
+  },
+  {
+   "id": "qwen3.8-27b",
+   "family": "Qwen3.8-27B",
+   "vendor": "Alibaba · Qwen",
+   "license": "Apache-2.0",
+   "model_type": "dense",
+   "params_b": 27,
+   "active_b": 27,
+   "notes": {
+    "es": "Modelo denso de 27B con cuantización NVFP4 QUASAR y borrador DFlash 2. Cabe entero en una GPU de 16 GB.",
+    "en": "27B dense model with QUASAR NVFP4 quantization and DFlash 2 drafter. Fits entirely in a 16 GB GPU."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Qwen3.8-27B-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "qwen3.8-27b--quasar-nvfp4-basalt",
+     "label": "QUASAR-NVFP4 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.8-27B-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-QUASAR-NVFP4.basalt",
+       "size": 21149505930,
+       "sha256": "5ec89e71b4bd461a5abf607825d3cd99e74d2476b8ba087fd690f09a067919ba"
+      }
+     ],
+     "primary": "Qwen3.8-27B-QUASAR-NVFP4.basalt",
+     "download_bytes": 21149505930,
+     "requirements": {
+      "min_vram_gb": 16,
+      "min_ram_gb": 16,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 30,
+      "mode": "dense"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high"
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "qwen3.8-27b--gguf-ud-iq1-s",
+     "label": "GGUF UD-IQ1_S · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ1_S",
+     "source": "unsloth/Qwen3.8-27B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-IQ1_S.gguf",
+       "size": 6192222208,
+       "sha256": "3895b6eaa91e705c06ad1938d16c22e86f073c6a67df86260a1da79be3d1f887"
+      }
+     ],
+     "primary": "Qwen3.8-27B-UD-IQ1_S.gguf",
+     "download_bytes": 6192222208,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 14,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ1_S"
+    },
+    {
+     "id": "qwen3.8-27b--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/Qwen3.8-27B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-Q2_K_XL.gguf",
+       "size": 9948666784,
+       "sha256": "18f1187f38e7994b05c08cb45c674b90b7f17523687c83a4614fe493f7ea739d"
+      }
+     ],
+     "primary": "Qwen3.8-27B-UD-Q2_K_XL.gguf",
+     "download_bytes": 9948666784,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 16,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 18,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "qwen3.8-27b--gguf-ud-iq3-xxs",
+     "label": "GGUF UD-IQ3_XXS · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ3_XXS",
+     "source": "unsloth/Qwen3.8-27B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-IQ3_XXS.gguf",
+       "size": 10934860704,
+       "sha256": "c0b7c3038681ed2e3040456c1dd45f9858b6c2290bed172c70388a94874f3eee"
+      }
+     ],
+     "primary": "Qwen3.8-27B-UD-IQ3_XXS.gguf",
+     "download_bytes": 10934860704,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 16,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 19,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ3_XXS"
+    },
+    {
+     "id": "qwen3.8-27b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/Qwen3.8-27B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-Q3_K_XL.gguf",
+       "size": 13146393504,
+       "sha256": "7b20f0679da6f5c6ec7971e241630f44fe1e123e5c99bfea90c433268b355723"
+      }
+     ],
+     "primary": "Qwen3.8-27B-UD-Q3_K_XL.gguf",
+     "download_bytes": 13146393504,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 24,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 22,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "qwen3.8-27b--gguf-ud-q4-k-m",
+     "label": "GGUF UD-Q4_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_M",
+     "source": "unsloth/Qwen3.8-27B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+       "size": 16564259744,
+       "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+      }
+     ],
+     "primary": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+     "download_bytes": 16564259744,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 24,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 26,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_M"
+    },
+    {
+     "id": "qwen3.8-27b--gguf-ud-q5-k-m",
+     "label": "GGUF UD-Q5_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_M",
+     "source": "unsloth/Qwen3.8-27B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-Q5_K_M.gguf",
+       "size": 19870878624,
+       "sha256": "e2771d4c10c6b77141552ea7a21631067271f17baf918f46a3cba78495f92e1e"
+      }
+     ],
+     "primary": "Qwen3.8-27B-UD-Q5_K_M.gguf",
+     "download_bytes": 19870878624,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 32,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 29,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_M"
+    },
+    {
+     "id": "qwen3.8-27b--gguf-ud-q8-k-xl",
+     "label": "GGUF UD-Q8_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q8_K_XL",
+     "source": "unsloth/Qwen3.8-27B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+       "size": 31457991680,
+       "sha256": "af36ecb6b5db1407953345b746c14ac93f0657dda413910b4348683a2d990377"
+      }
+     ],
+     "primary": "Qwen3.8-27B-UD-Q8_K_XL.gguf",
+     "download_bytes": 31457991680,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 48,
+      "min_ram_gb": 16,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 43,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q8_K_XL"
+    }
+   ]
+  },
+  {
+   "id": "qwen3.6-35b-a3b",
+   "family": "Qwen3.6-35B-A3B",
+   "vendor": "Alibaba · Qwen",
+   "license": "Apache-2.0",
+   "model_type": "moe",
+   "params_b": 35,
+   "active_b": 3,
+   "notes": {
+    "es": "Generación anterior a Qwen4: MoE de 35B con 3B activos, también muy rápido en Blackwell.",
+    "en": "Predecessor of Qwen4: 35B MoE with 3B active, also very fast on Blackwell."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Qwen3.6-35B-A3B-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "qwen3.6-35b-a3b--nvfp4-basalt",
+     "label": "NVFP4 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Qwen3.6-35B-A3B-Basalt",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-NVFP4.basalt",
+       "size": 22642604981,
+       "sha256": "57fca1e920fce077e917c5a9d3b9e9f7052a2d94c627d67a8c26ef6472bbd536"
+      }
+     ],
+     "primary": "Qwen3.6-35B-A3B-NVFP4.basalt",
+     "download_bytes": 22642604981,
+     "requirements": {
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 33,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "spec": 8,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high"
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "qwen3.6-35b-a3b--gguf-ud-iq1-m",
+     "label": "GGUF UD-IQ1_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ1_M",
+     "source": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-IQ1_M.gguf",
+       "size": 10047749088,
+       "sha256": "0dc2488c89d916c5599f7c03a286cd8f37a6a75a02bc13caf41c6bac26d70c9e"
+      }
+     ],
+     "primary": "Qwen3.6-35B-A3B-UD-IQ1_M.gguf",
+     "download_bytes": 10047749088,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 22,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ1_M"
+    },
+    {
+     "id": "qwen3.6-35b-a3b--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf",
+       "size": 12290628576,
+       "sha256": "96b9c0af5c77a4ecaabe3983175112b5ece763261c1ece12b2494b692a70dad7"
+      }
+     ],
+     "primary": "Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf",
+     "download_bytes": 12290628576,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 25,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "qwen3.6-35b-a3b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf",
+       "size": 16845511648,
+       "sha256": "a832b9689925f1bd335bbe985cdfb06c36bf2cf268f4f8f6eceafa3ceb515617"
+      }
+     ],
+     "primary": "Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf",
+     "download_bytes": 16845511648,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 30,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "qwen3.6-35b-a3b--gguf-ud-q4-k-m",
+     "label": "GGUF UD-Q4_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_M",
+     "source": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+       "size": 22134528992,
+       "sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61"
+      }
+     ],
+     "primary": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+     "download_bytes": 22134528992,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 36,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_M"
+    },
+    {
+     "id": "qwen3.6-35b-a3b--gguf-ud-q5-k-m",
+     "label": "GGUF UD-Q5_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_M",
+     "source": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-Q5_K_M.gguf",
+       "size": 26456194016,
+       "sha256": "c13ce26253ea334df472bd8fbd2d6da66d8a41195c17f6fcbf44c4d20ece0932"
+      }
+     ],
+     "primary": "Qwen3.6-35B-A3B-UD-Q5_K_M.gguf",
+     "download_bytes": 26456194016,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 16,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 41,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_M"
+    },
+    {
+     "id": "qwen3.6-35b-a3b--gguf-ud-q6-k-xl",
+     "label": "GGUF UD-Q6_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q6_K_XL",
+     "source": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf",
+       "size": 31843777504,
+       "sha256": "f6b6c6d5cfa6f00d964eeb7add28eb14ce7481734d506b90681007678cd2c484"
+      }
+     ],
+     "primary": "Qwen3.6-35B-A3B-UD-Q6_K_XL.gguf",
+     "download_bytes": 31843777504,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 16,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 47,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q6_K_XL"
+    },
+    {
+     "id": "qwen3.6-35b-a3b--gguf-ud-q8-k-xl",
+     "label": "GGUF UD-Q8_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q8_K_XL",
+     "source": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf",
+       "size": 38451182560,
+       "sha256": "b762215c5f507f4865df4ac3d1afa803828afa41e05ecac3fac431a67bbd88e8"
+      }
+     ],
+     "primary": "Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf",
+     "download_bytes": 38451182560,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 64,
+      "cpu_only_ram_gb": 64,
+      "disk_gb": 55,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q8_K_XL"
+    }
+   ]
+  },
+  {
+   "id": "inkling-2-mini",
+   "family": "Inkling-2-Mini",
+   "vendor": "Inkling",
+   "license": "Apache-2.0",
+   "model_type": "moe",
+   "params_b": null,
+   "active_b": null,
+   "notes": {
+    "es": "MoE compacto con borrador DSpark; los expertos que no caben en la GPU se reparten en RAM.",
+    "en": "Compact MoE with DSpark drafter; experts that do not fit on the GPU spill into RAM."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Inkling-2-Mini-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "inkling-2-mini--nvfp4-mx8-basalt",
+     "label": "NVFP4-MX8 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Inkling-2-Mini-Basalt",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-NVFP4-MX8.basalt",
+       "size": 19606374189,
+       "sha256": "28ec70723feaa037942a02f55b9d5e898276f3e62a3b1fa083745f932a041b99"
+      }
+     ],
+     "primary": "Inkling-2-Mini-NVFP4-MX8.basalt",
+     "download_bytes": 19606374189,
+     "requirements": {
+      "min_vram_gb": 12,
+      "min_ram_gb": 48,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 33,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "int8",
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "reasoning-effort": "high"
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "inkling-2-mini--gguf-ud-iq1-s",
+     "label": "GGUF UD-IQ1_S · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ1_S",
+     "source": "unsloth/Inkling-2-Mini-GGUF",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-UD-IQ1_S.gguf",
+       "size": 7764293056,
+       "sha256": "17a7ff34acb0e1fe878309962458e0633172c7f93ffe3b1c4f5f6b317dc317db"
+      }
+     ],
+     "primary": "Inkling-2-Mini-UD-IQ1_S.gguf",
+     "download_bytes": 7764293056,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 16,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 19,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ1_S"
+    },
+    {
+     "id": "inkling-2-mini--gguf-ud-iq2-xxs",
+     "label": "GGUF UD-IQ2_XXS · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ2_XXS",
+     "source": "unsloth/Inkling-2-Mini-GGUF",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-UD-IQ2_XXS.gguf",
+       "size": 8486237632,
+       "sha256": "2f953a44281cf861b19ccfdb2ce65f7648e1e92bda4af3729893604fd907c544"
+      }
+     ],
+     "primary": "Inkling-2-Mini-UD-IQ2_XXS.gguf",
+     "download_bytes": 8486237632,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 20,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ2_XXS"
+    },
+    {
+     "id": "inkling-2-mini--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/Inkling-2-Mini-GGUF",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-UD-Q2_K_XL.gguf",
+       "size": 9138716608,
+       "sha256": "b42841608ea380ddde5a3f1125081357128a3c71b80d006246de4e31292fc6c1"
+      }
+     ],
+     "primary": "Inkling-2-Mini-UD-Q2_K_XL.gguf",
+     "download_bytes": 9138716608,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 21,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "inkling-2-mini--gguf-ud-iq3-xxs",
+     "label": "GGUF UD-IQ3_XXS · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ3_XXS",
+     "source": "unsloth/Inkling-2-Mini-GGUF",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-UD-IQ3_XXS.gguf",
+       "size": 11663310784,
+       "sha256": "fd9ccedae17c1bb89744612fbb46730b5275f2a342133d0419776bd1ae311657"
+      }
+     ],
+     "primary": "Inkling-2-Mini-UD-IQ3_XXS.gguf",
+     "download_bytes": 11663310784,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 24,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ3_XXS"
+    },
+    {
+     "id": "inkling-2-mini--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/Inkling-2-Mini-GGUF",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+       "size": 13631779296,
+       "sha256": "e2d03e8c92ac21cff0e3309b95f40dfd27d1825184f0d2bc09db249797273639"
+      }
+     ],
+     "primary": "Inkling-2-Mini-UD-Q3_K_XL.gguf",
+     "download_bytes": 13631779296,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 26,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "inkling-2-mini--gguf-ud-q4-k-m",
+     "label": "GGUF UD-Q4_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_M",
+     "source": "unsloth/Inkling-2-Mini-GGUF",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+       "size": 16610544608,
+       "sha256": "78fcedcf93c5d1bfe83e225513b71392bb52259be0eaa5f8899c856a2e5834ae"
+      }
+     ],
+     "primary": "Inkling-2-Mini-UD-Q4_K_M.gguf",
+     "download_bytes": 16610544608,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 30,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_M"
+    },
+    {
+     "id": "inkling-2-mini--gguf-ud-q8-k-xl",
+     "label": "GGUF UD-Q8_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q8_K_XL",
+     "source": "unsloth/Inkling-2-Mini-GGUF",
+     "files": [
+      {
+       "path": "Inkling-2-Mini-UD-Q8_K_XL.gguf",
+       "size": 22867452896,
+       "sha256": "2da51788d43a17e1f033bec420fa83ba9cb87ac1f0130dc9135a4d2ed2678b68"
+      }
+     ],
+     "primary": "Inkling-2-Mini-UD-Q8_K_XL.gguf",
+     "download_bytes": 22867452896,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 37,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q8_K_XL"
+    }
+   ]
+  },
+  {
+   "id": "gemma-4-12b",
+   "family": "Gemma 4 · 12B",
+   "vendor": "Google · Gemma",
+   "license": "Gemma Terms of Use",
+   "model_type": "dense",
+   "params_b": 12,
+   "active_b": 12,
+   "notes": {
+    "es": "Modelo denso ligero de Google, ágil en GPU de 16 GB y con buena calidad multilingüe.",
+    "en": "Lightweight Google dense model, nimble on a 16 GB GPU with solid multilingual quality."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Gemma-4-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "gemma-4-12b--f8-basalt",
+     "label": "F8 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Gemma-4-Basalt",
+     "files": [
+      {
+       "path": "Gemma-4-12B-it-F8.basalt",
+       "size": 14386134288,
+       "sha256": "d6d9f4bcf403670d2de631fb151ddc48d4d4dc3308c34c98248938675188d2b8"
+      }
+     ],
+     "primary": "Gemma-4-12B-it-F8.basalt",
+     "download_bytes": 14386134288,
+     "requirements": {
+      "min_vram_gb": 16,
+      "min_ram_gb": 16,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 27,
+      "mode": "dense"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "gemma-4-12b--gguf-ud-iq2-m",
+     "label": "GGUF UD-IQ2_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ2_M",
+     "source": "unsloth/gemma-4-12b-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-UD-IQ2_M.gguf",
+       "size": 4213353280,
+       "sha256": "4bd2461d35398dbcf5f3d5f0c9ad91cac78ae35b556e3a81f315a0cc0815ae8c"
+      }
+     ],
+     "primary": "gemma-4-12b-it-UD-IQ2_M.gguf",
+     "download_bytes": 4213353280,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 8,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 11,
+      "estimated": true
+     },
+     "context": 16384,
+     "output": 8192,
+     "quant": "UD-IQ2_M"
+    },
+    {
+     "id": "gemma-4-12b--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/gemma-4-12b-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-UD-Q2_K_XL.gguf",
+       "size": 4661419840,
+       "sha256": "aa6e1ccf5cd1c5340c4786f0bda2478181327f14aba2359e51e455d02c90bff3"
+      }
+     ],
+     "primary": "gemma-4-12b-it-UD-Q2_K_XL.gguf",
+     "download_bytes": 4661419840,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 8,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 12,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "gemma-4-12b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/gemma-4-12b-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-UD-Q3_K_XL.gguf",
+       "size": 6022684480,
+       "sha256": "30adc491834f9e57625331b5ae2a51d59a817458d6d9406eca4fd71ff88b9295"
+      }
+     ],
+     "primary": "gemma-4-12b-it-UD-Q3_K_XL.gguf",
+     "download_bytes": 6022684480,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 13,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "gemma-4-12b--gguf-ud-q4-k-xl",
+     "label": "GGUF UD-Q4_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_XL",
+     "source": "unsloth/gemma-4-12b-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-UD-Q4_K_XL.gguf",
+       "size": 7366423360,
+       "sha256": "90fd944d227e9d9b68e7e2c7d5b57b79d4c66ed521b0919fbbd932cf834f6f8e"
+      }
+     ],
+     "primary": "gemma-4-12b-it-UD-Q4_K_XL.gguf",
+     "download_bytes": 7366423360,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 15,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_XL"
+    },
+    {
+     "id": "gemma-4-12b--gguf-ud-q5-k-xl",
+     "label": "GGUF UD-Q5_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_XL",
+     "source": "unsloth/gemma-4-12b-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-UD-Q5_K_XL.gguf",
+       "size": 8606021440,
+       "sha256": "d9d55dbb17c73cf274cc1e701a1564a5b35ec03ffde474e7c6c93c3562d8d825"
+      }
+     ],
+     "primary": "gemma-4-12b-it-UD-Q5_K_XL.gguf",
+     "download_bytes": 8606021440,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 16,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 16,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_XL"
+    },
+    {
+     "id": "gemma-4-12b--gguf-ud-q6-k-xl",
+     "label": "GGUF UD-Q6_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q6_K_XL",
+     "source": "unsloth/gemma-4-12b-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-UD-Q6_K_XL.gguf",
+       "size": 10685012800,
+       "sha256": "70d04059c74be85c5e709921f05acac412b8b8f24f3ee7dd07e91ddc5f4d4de8"
+      }
+     ],
+     "primary": "gemma-4-12b-it-UD-Q6_K_XL.gguf",
+     "download_bytes": 10685012800,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 16,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 19,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q6_K_XL"
+    },
+    {
+     "id": "gemma-4-12b--gguf-bf16",
+     "label": "GGUF BF16 · llama.cpp",
+     "engine": "llamacpp",
+     "format": "BF16",
+     "source": "unsloth/gemma-4-12b-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-12b-it-BF16.gguf",
+       "size": 23832066656,
+       "sha256": "5a5eefea73350705c6753105b725a51301d653e8d6646173db29a7e8da8e6efd"
+      }
+     ],
+     "primary": "gemma-4-12b-it-BF16.gguf",
+     "download_bytes": 23832066656,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 32,
+      "min_ram_gb": 16,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 34,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "BF16"
+    }
+   ]
+  },
+  {
+   "id": "gemma-4-26b-a4b",
+   "family": "Gemma 4 · 26B-A4B",
+   "vendor": "Google · Gemma",
+   "license": "Gemma Terms of Use",
+   "model_type": "moe",
+   "params_b": 26,
+   "active_b": 4,
+   "notes": {
+    "es": "MoE de Google con 4B activos: rápido y con visión; los expertos que sobran van a RAM.",
+    "en": "Google MoE with 4B active: fast and multimodal; extra experts spill into RAM."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Gemma-4-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "gemma-4-26b-a4b--nvfp4-f8-basalt",
+     "label": "NVFP4-F8 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Gemma-4-Basalt",
+     "files": [
+      {
+       "path": "Gemma-4-26B-A4B-it-NVFP4-F8.basalt",
+       "size": 18425226881,
+       "sha256": "47b5c5a4fcabee663544a4a6b1f7551bfe780b4925b02b6f1cd0ff5ae8e2db9d"
+      }
+     ],
+     "primary": "Gemma-4-26B-A4B-it-NVFP4-F8.basalt",
+     "download_bytes": 18425226881,
+     "requirements": {
+      "min_vram_gb": 16,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 32,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "gemma-4-26b-a4b--gguf-ud-iq2-xxs",
+     "label": "GGUF UD-IQ2_XXS · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ2_XXS",
+     "source": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-IQ2_XXS.gguf",
+       "size": 9922480608,
+       "sha256": "52f98e6fc6df62438dff8f57ac049f60b4c36acf93786b6aeeedc129acc02343"
+      }
+     ],
+     "primary": "gemma-4-26B-A4B-it-UD-IQ2_XXS.gguf",
+     "download_bytes": 9922480608,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 22,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ2_XXS"
+    },
+    {
+     "id": "gemma-4-26b-a4b--gguf-ud-iq3-xxs",
+     "label": "GGUF UD-IQ3_XXS · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ3_XXS",
+     "source": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-IQ3_XXS.gguf",
+       "size": 11416548832,
+       "sha256": "3b7aec683e176e1d957d007e0fb590611d82aec4db358d99b7f9714b6bc7bfc2"
+      }
+     ],
+     "primary": "gemma-4-26B-A4B-it-UD-IQ3_XXS.gguf",
+     "download_bytes": 11416548832,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 24,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ3_XXS"
+    },
+    {
+     "id": "gemma-4-26b-a4b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf",
+       "size": 12907280096,
+       "sha256": "90a918830420e6a36e01c0d219e563f1d0ca7f223dffd90ad4e02ef4f3253fde"
+      }
+     ],
+     "primary": "gemma-4-26B-A4B-it-UD-Q3_K_XL.gguf",
+     "download_bytes": 12907280096,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 8,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 25,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "gemma-4-26b-a4b--gguf-ud-q4-k-m",
+     "label": "GGUF UD-Q4_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_M",
+     "source": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+       "size": 16947541728,
+       "sha256": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
+      }
+     ],
+     "primary": "gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+     "download_bytes": 16947541728,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 30,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_M"
+    },
+    {
+     "id": "gemma-4-26b-a4b--gguf-ud-q5-k-m",
+     "label": "GGUF UD-Q5_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_M",
+     "source": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q5_K_M.gguf",
+       "size": 21150365408,
+       "sha256": "769d386a69d43782321c1bad04d41d29a2e84b2c06e6a277cd99fd6265ec0e80"
+      }
+     ],
+     "primary": "gemma-4-26B-A4B-it-UD-Q5_K_M.gguf",
+     "download_bytes": 21150365408,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 35,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_M"
+    },
+    {
+     "id": "gemma-4-26b-a4b--gguf-ud-q6-k-xl",
+     "label": "GGUF UD-Q6_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q6_K_XL",
+     "source": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q6_K_XL.gguf",
+       "size": 23295391456,
+       "sha256": "b01ee10a1423c17f9c4384f1fc569726b8782c5403557ff138ceb9468ca49d6b"
+      }
+     ],
+     "primary": "gemma-4-26B-A4B-it-UD-Q6_K_XL.gguf",
+     "download_bytes": 23295391456,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 37,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q6_K_XL"
+    },
+    {
+     "id": "gemma-4-26b-a4b--gguf-ud-q8-k-xl",
+     "label": "GGUF UD-Q8_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q8_K_XL",
+     "source": "unsloth/gemma-4-26B-A4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-26B-A4B-it-UD-Q8_K_XL.gguf",
+       "size": 27636232928,
+       "sha256": "d4bf9791d727d7b88aeea89aba309c68086a4d51cf337047c4e51dde7e243058"
+      }
+     ],
+     "primary": "gemma-4-26B-A4B-it-UD-Q8_K_XL.gguf",
+     "download_bytes": 27636232928,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 16,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 42,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q8_K_XL"
+    }
+   ]
+  },
+  {
+   "id": "gemma-4-31b",
+   "family": "Gemma 4 · 31B",
+   "vendor": "Google · Gemma",
+   "license": "Gemma Terms of Use",
+   "model_type": "dense",
+   "params_b": 31,
+   "active_b": 31,
+   "notes": {
+    "es": "El Gemma 4 denso más grande: necesita una GPU de 24 GB o más.",
+    "en": "The largest dense Gemma 4: needs a 24 GB GPU or better."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Gemma-4-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "gemma-4-31b--nvfp4-f8-basalt",
+     "label": "NVFP4-F8 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Gemma-4-Basalt",
+     "files": [
+      {
+       "path": "Gemma-4-31B-it-NVFP4-F8.basalt",
+       "size": 26128119876,
+       "sha256": "acafc6548e0ce2ca604c5940c961d114fa126100c2a74376312ced42b0040e2c"
+      }
+     ],
+     "primary": "Gemma-4-31B-it-NVFP4-F8.basalt",
+     "download_bytes": 26128119876,
+     "requirements": {
+      "min_vram_gb": 24,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 41,
+      "mode": "dense"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      }
+     },
+     "default": true
+    },
+    {
+     "id": "gemma-4-31b--gguf-ud-iq2-xxs",
+     "label": "GGUF UD-IQ2_XXS · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ2_XXS",
+     "source": "unsloth/gemma-4-31B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-31B-it-UD-IQ2_XXS.gguf",
+       "size": 8534295488,
+       "sha256": "e0366169198137bb91121777eb6235aaabe042b422812b12a2d3835d9564fe4b"
+      }
+     ],
+     "primary": "gemma-4-31B-it-UD-IQ2_XXS.gguf",
+     "download_bytes": 8534295488,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 16,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ2_XXS"
+    },
+    {
+     "id": "gemma-4-31b--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/gemma-4-31B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-31B-it-UD-Q2_K_XL.gguf",
+       "size": 11774991296,
+       "sha256": "3c0f374d3bc5d3d8c26adf27535354404f144922cecb8c57d7967647d56f17f3"
+      }
+     ],
+     "primary": "gemma-4-31B-it-UD-Q2_K_XL.gguf",
+     "download_bytes": 11774991296,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 24,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 20,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "gemma-4-31b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/gemma-4-31B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-31B-it-UD-Q3_K_XL.gguf",
+       "size": 15380222912,
+       "sha256": "73f1de2bde15da19362e5760febc01cd31e4e72f5c29561b7ead63ee2a28c716"
+      }
+     ],
+     "primary": "gemma-4-31B-it-UD-Q3_K_XL.gguf",
+     "download_bytes": 15380222912,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 24,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 24,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "gemma-4-31b--gguf-ud-q4-k-xl",
+     "label": "GGUF UD-Q4_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_XL",
+     "source": "unsloth/gemma-4-31B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+       "size": 18822970304,
+       "sha256": "9e92cb6236044c6a9870af406029c74a76e0571c157a6f95df724dcc8c7a1575"
+      }
+     ],
+     "primary": "gemma-4-31B-it-UD-Q4_K_XL.gguf",
+     "download_bytes": 18822970304,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 32,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 28,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_XL"
+    },
+    {
+     "id": "gemma-4-31b--gguf-ud-q5-k-xl",
+     "label": "GGUF UD-Q5_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_XL",
+     "source": "unsloth/gemma-4-31B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-31B-it-UD-Q5_K_XL.gguf",
+       "size": 21890429888,
+       "sha256": "abd37a1692ed4a6e7387a886cce871a8d4205359ce098de43f144146cf6455a3"
+      }
+     ],
+     "primary": "gemma-4-31B-it-UD-Q5_K_XL.gguf",
+     "download_bytes": 21890429888,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 32,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 32,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_XL"
+    },
+    {
+     "id": "gemma-4-31b--gguf-ud-q6-k-xl",
+     "label": "GGUF UD-Q6_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q6_K_XL",
+     "source": "unsloth/gemma-4-31B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-31B-it-UD-Q6_K_XL.gguf",
+       "size": 27521338304,
+       "sha256": "7f56eb37d53b0435ed154cbd647704b920488b38cd0684882766cf9a0cf0517f"
+      }
+     ],
+     "primary": "gemma-4-31B-it-UD-Q6_K_XL.gguf",
+     "download_bytes": 27521338304,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 48,
+      "min_ram_gb": 16,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 38,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q6_K_XL"
+    },
+    {
+     "id": "gemma-4-31b--gguf-ud-q8-k-xl",
+     "label": "GGUF UD-Q8_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q8_K_XL",
+     "source": "unsloth/gemma-4-31B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-31B-it-UD-Q8_K_XL.gguf",
+       "size": 35020041152,
+       "sha256": "d1808aea1320e2d1cd0296fbda97b2d2a889cf49a8b212f9eee8b21979e73190"
+      }
+     ],
+     "primary": "gemma-4-31B-it-UD-Q8_K_XL.gguf",
+     "download_bytes": 35020041152,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 48,
+      "min_ram_gb": 24,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 47,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q8_K_XL"
+    }
+   ]
+  },
+  {
+   "id": "mistral-5-nano",
+   "family": "Mistral-5-Nano",
+   "vendor": "Mistral AI",
+   "license": "Mistral / other",
+   "model_type": "dense",
+   "params_b": null,
+   "active_b": null,
+   "notes": {
+    "es": "Modelo Mistral con pesos MXFP4; buena alternativa europea con 12 GB de VRAM y 64 GB de RAM.",
+    "en": "Mistral model with MXFP4 weights; a solid European alternative with 12 GB VRAM and 64 GB RAM."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/jesdga/Mistral-5-Nano-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "mistral-5-nano--mxfp4-basalt",
+     "label": "MXFP4 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "jesdga/Mistral-5-Nano-Basalt",
+     "files": [
+      {
+       "path": "Mistral-5-Nano-Preview-MXFP4.basalt",
+       "size": 59214119810,
+       "sha256": "a4112e8130f4ac34979a4e3b41ef93327786e5cb85a8ccc64d8a25a653fcc200"
+      }
+     ],
+     "primary": "Mistral-5-Nano-Preview-MXFP4.basalt",
+     "download_bytes": 59214119810,
+     "requirements": {
+      "min_vram_gb": 12,
+      "min_ram_gb": 64,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 70,
+      "mode": "dense"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 3072
+      }
+     },
+     "default": true
+    }
+   ]
+  },
+  {
+   "id": "ernie-5.5-flash",
+   "family": "ERNIE-5.5-Flash",
+   "vendor": "Baidu · ERNIE",
+   "license": "Apache-2.0",
+   "model_type": "moe",
+   "params_b": null,
+   "active_b": null,
+   "notes": {
+    "es": "MoE grande de Baidu con borrador DSpark; pensado para 192 GB de RAM y GPU de 16 GB.",
+    "en": "Large Baidu MoE with DSpark drafter; designed for 192 GB RAM and a 16 GB GPU."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/florian862-art/ERNIE-5.5-Flash-Preview-Basalt",
+    "github": "https://github.com/jesdga95/basalt"
+   },
+   "packs": [
+    {
+     "id": "ernie-5.5-flash--mxfp4-basalt",
+     "label": "MXFP4 · Basalt (recomendado)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "florian862-art/ERNIE-5.5-Flash-Preview-Basalt",
+     "files": [
+      {
+       "path": "ERNIE-5.5-Flash-Preview-MXFP4.basalt",
+       "size": 166719235602,
+       "sha256": "7af8cd7a90ce86c269c4fbe5a24f0b5f40266d5f72d054ba9999a7edda088728"
+      }
+     ],
+     "primary": "ERNIE-5.5-Flash-Preview-MXFP4.basalt",
+     "download_bytes": 166719235602,
+     "requirements": {
+      "min_vram_gb": 16,
+      "min_ram_gb": 192,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 195,
+      "mode": "moe"
+     },
+     "context": 32768,
+     "output": 8192,
+     "basalt": {
+      "context": 32768,
+      "output": 8192,
+      "engine": {
+       "kv": "fp8",
+       "spec": 8,
+       "ple-io": "direct",
+       "vram-reserve-mib": 1024,
+       "ram-reserve-mib": 4096
+      }
+     },
+     "default": true
+    }
+   ]
+  },
+  {
+   "id": "gemma-4-e4b",
+   "family": "Gemma 4 · E4B",
+   "vendor": "Google · Gemma",
+   "license": "Gemma Terms of Use",
+   "model_type": "dense",
+   "params_b": 4,
+   "active_b": 4,
+   "notes": {
+    "es": "Gemma 4 pequeño para equipos modestos o solo CPU.",
+    "en": "Small Gemma 4 for modest machines or CPU-only."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF"
+   },
+   "packs": [
+    {
+     "id": "gemma-4-e4b--gguf-ud-iq2-m",
+     "label": "GGUF UD-IQ2_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ2_M",
+     "source": "unsloth/gemma-4-E4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-E4B-it-UD-IQ2_M.gguf",
+       "size": 3545083008,
+       "sha256": "ae7c1bd7867d2037c3d5b281c151319380a00f9f9f8de2cc8b507aef5d6a31b9"
+      }
+     ],
+     "primary": "gemma-4-E4B-it-UD-IQ2_M.gguf",
+     "download_bytes": 3545083008,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 6,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 11,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ2_M"
+    },
+    {
+     "id": "gemma-4-e4b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/gemma-4-E4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-E4B-it-UD-Q3_K_XL.gguf",
+       "size": 4588440704,
+       "sha256": "7558880ee42b79ab732481bd7250e85c41d9ef044b22634b8a912eb184224009"
+      }
+     ],
+     "primary": "gemma-4-E4B-it-UD-Q3_K_XL.gguf",
+     "download_bytes": 4588440704,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 8,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 12,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "gemma-4-e4b--gguf-ud-q4-k-xl",
+     "label": "GGUF UD-Q4_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_XL",
+     "source": "unsloth/gemma-4-E4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+       "size": 5126306944,
+       "sha256": "3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80"
+      }
+     ],
+     "primary": "gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+     "download_bytes": 5126306944,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 8,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 12,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_XL",
+     "recommended": true
+    },
+    {
+     "id": "gemma-4-e4b--gguf-ud-q5-k-xl",
+     "label": "GGUF UD-Q5_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_XL",
+     "source": "unsloth/gemma-4-E4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-E4B-it-UD-Q5_K_XL.gguf",
+       "size": 6656154752,
+       "sha256": "9940a3eedd3dca186b09b1586006dafb1cc408c3fc53e73c313e48c0e3267825"
+      }
+     ],
+     "primary": "gemma-4-E4B-it-UD-Q5_K_XL.gguf",
+     "download_bytes": 6656154752,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 14,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_XL"
+    },
+    {
+     "id": "gemma-4-e4b--gguf-ud-q6-k-xl",
+     "label": "GGUF UD-Q6_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q6_K_XL",
+     "source": "unsloth/gemma-4-E4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-E4B-it-UD-Q6_K_XL.gguf",
+       "size": 7457762432,
+       "sha256": "17b9c459b28b420ce20d75bcfc329db4fac1343792a964c3ae2e2680ce768932"
+      }
+     ],
+     "primary": "gemma-4-E4B-it-UD-Q6_K_XL.gguf",
+     "download_bytes": 7457762432,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 15,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q6_K_XL"
+    },
+    {
+     "id": "gemma-4-e4b--gguf-bf16",
+     "label": "GGUF BF16 · llama.cpp",
+     "engine": "llamacpp",
+     "format": "BF16",
+     "source": "unsloth/gemma-4-E4B-it-GGUF",
+     "files": [
+      {
+       "path": "gemma-4-E4B-it-BF16.gguf",
+       "size": 15053097856,
+       "sha256": "38e0dba6818d18e2b41062c7b3b9083dcfddc44767078c415ff7e13661911ba5"
+      }
+     ],
+     "primary": "gemma-4-E4B-it-BF16.gguf",
+     "download_bytes": 15053097856,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 24,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 24,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "BF16"
+    }
+   ]
+  },
+  {
+   "id": "qwen3.5-9b",
+   "family": "Qwen3.5-9B",
+   "vendor": "Alibaba · Qwen",
+   "license": "Apache-2.0",
+   "model_type": "dense",
+   "params_b": 9,
+   "active_b": 9,
+   "notes": {
+    "es": "Modelo denso de 9B: funciona bien en GPU de 8 GB y también solo con CPU.",
+    "en": "9B dense model: runs well on 8 GB GPUs and also CPU-only."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF"
+   },
+   "packs": [
+    {
+     "id": "qwen3.5-9b--gguf-ud-iq2-xxs",
+     "label": "GGUF UD-IQ2_XXS · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ2_XXS",
+     "source": "unsloth/Qwen3.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-9B-UD-IQ2_XXS.gguf",
+       "size": 3190613216,
+       "sha256": "570ce2bbc92545cffbcb01df43cba59d86093dadc34c25da9f554d256bc70b91"
+      }
+     ],
+     "primary": "Qwen3.5-9B-UD-IQ2_XXS.gguf",
+     "download_bytes": 3190613216,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 6,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 10,
+      "estimated": true
+     },
+     "context": 16384,
+     "output": 8192,
+     "quant": "UD-IQ2_XXS"
+    },
+    {
+     "id": "qwen3.5-9b--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/Qwen3.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-9B-UD-Q2_K_XL.gguf",
+       "size": 4121781472,
+       "sha256": "fcea605227c939525a4145349a082f603d7e5df639be3d88b7aa1e883517552c"
+      }
+     ],
+     "primary": "Qwen3.5-9B-UD-Q2_K_XL.gguf",
+     "download_bytes": 4121781472,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 8,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 11,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "qwen3.5-9b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/Qwen3.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-9B-UD-Q3_K_XL.gguf",
+       "size": 5053834464,
+       "sha256": "aae0879e1be99ce93f0d56217f8185a399e25ad68a8ebbc095f362706283062f"
+      }
+     ],
+     "primary": "Qwen3.5-9B-UD-Q3_K_XL.gguf",
+     "download_bytes": 5053834464,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 8,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 12,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "qwen3.5-9b--gguf-ud-q4-k-xl",
+     "label": "GGUF UD-Q4_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_XL",
+     "source": "unsloth/Qwen3.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-9B-UD-Q4_K_XL.gguf",
+       "size": 5966095584,
+       "sha256": "6f5d30666c2d8ae16a306e616d95341dcf3cc46810df84d7e6f5a7d1e4c1b293"
+      }
+     ],
+     "primary": "Qwen3.5-9B-UD-Q4_K_XL.gguf",
+     "download_bytes": 5966095584,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 13,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_XL",
+     "recommended": true
+    },
+    {
+     "id": "qwen3.5-9b--gguf-ud-q5-k-xl",
+     "label": "GGUF UD-Q5_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_XL",
+     "source": "unsloth/Qwen3.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-9B-UD-Q5_K_XL.gguf",
+       "size": 6743680224,
+       "sha256": "96cf42ddb97f9572410a72b9ed6f2299b1e887ee08da4c2a6c01e897cfa9f673"
+      }
+     ],
+     "primary": "Qwen3.5-9B-UD-Q5_K_XL.gguf",
+     "download_bytes": 6743680224,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 14,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_XL"
+    },
+    {
+     "id": "qwen3.5-9b--gguf-bf16",
+     "label": "GGUF BF16 · llama.cpp",
+     "engine": "llamacpp",
+     "format": "BF16",
+     "source": "unsloth/Qwen3.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-9B-BF16.gguf",
+       "size": 17920697312,
+       "sha256": "daebe40eeea7057c1cdf35ac56d13f507d8bf12171bbb7a6b6b0d3f05439159a"
+      }
+     ],
+     "primary": "Qwen3.5-9B-BF16.gguf",
+     "download_bytes": 17920697312,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 24,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 27,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "BF16"
+    }
+   ]
+  },
+  {
+   "id": "qwen3.5-4b",
+   "family": "Qwen3.5-4B",
+   "vendor": "Alibaba · Qwen",
+   "license": "Apache-2.0",
+   "model_type": "dense",
+   "params_b": 4,
+   "active_b": 4,
+   "notes": {
+    "es": "Modelo ligero de 4B para portátiles sin GPU dedicada.",
+    "en": "Lightweight 4B model for laptops without a dedicated GPU."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF"
+   },
+   "packs": [
+    {
+     "id": "qwen3.5-4b--gguf-ud-iq2-xxs",
+     "label": "GGUF UD-IQ2_XXS · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ2_XXS",
+     "source": "unsloth/Qwen3.5-4B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-4B-UD-IQ2_XXS.gguf",
+       "size": 1520217248,
+       "sha256": "4c1ba794e8d6098f4fb6482b4db6e880c80b5ee0b4c64d8668afaf9541163677"
+      }
+     ],
+     "primary": "Qwen3.5-4B-UD-IQ2_XXS.gguf",
+     "download_bytes": 1520217248,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 4,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 8,
+      "disk_gb": 8,
+      "estimated": true
+     },
+     "context": 16384,
+     "output": 8192,
+     "quant": "UD-IQ2_XXS"
+    },
+    {
+     "id": "qwen3.5-4b--gguf-ud-q2-k-xl",
+     "label": "GGUF UD-Q2_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "unsloth/Qwen3.5-4B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-4B-UD-Q2_K_XL.gguf",
+       "size": 1940825248,
+       "sha256": "79aa0b583c888976013002f66b9f617070d91cf8de6a09dc775983640ac59463"
+      }
+     ],
+     "primary": "Qwen3.5-4B-UD-Q2_K_XL.gguf",
+     "download_bytes": 1940825248,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 4,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 8,
+      "disk_gb": 9,
+      "estimated": true
+     },
+     "context": 16384,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "qwen3.5-4b--gguf-ud-q3-k-xl",
+     "label": "GGUF UD-Q3_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "unsloth/Qwen3.5-4B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-4B-UD-Q3_K_XL.gguf",
+       "size": 2436420768,
+       "sha256": "1874727e4bb6ac23fd0cd134ac6562d2759fe44f37fa68c55197b36526da4e37"
+      }
+     ],
+     "primary": "Qwen3.5-4B-UD-Q3_K_XL.gguf",
+     "download_bytes": 2436420768,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 6,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 8,
+      "disk_gb": 9,
+      "estimated": true
+     },
+     "context": 16384,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "qwen3.5-4b--gguf-ud-q4-k-xl",
+     "label": "GGUF UD-Q4_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_XL",
+     "source": "unsloth/Qwen3.5-4B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-4B-UD-Q4_K_XL.gguf",
+       "size": 2912109728,
+       "sha256": "b252c5610a42ca82d20fe2a12813e9d069eed89292907e26c783eeb0bc961bc7"
+      }
+     ],
+     "primary": "Qwen3.5-4B-UD-Q4_K_XL.gguf",
+     "download_bytes": 2912109728,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 6,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 10,
+      "estimated": true
+     },
+     "context": 16384,
+     "output": 8192,
+     "quant": "UD-Q4_K_XL",
+     "recommended": true
+    },
+    {
+     "id": "qwen3.5-4b--gguf-ud-q5-k-xl",
+     "label": "GGUF UD-Q5_K_XL · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_XL",
+     "source": "unsloth/Qwen3.5-4B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-4B-UD-Q5_K_XL.gguf",
+       "size": 3250869408,
+       "sha256": "b4c36a8e14a80c21bcab5a067ce342b2e70e28f60b4aa95ad12203fa17b87426"
+      }
+     ],
+     "primary": "Qwen3.5-4B-UD-Q5_K_XL.gguf",
+     "download_bytes": 3250869408,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 6,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 10,
+      "estimated": true
+     },
+     "context": 16384,
+     "output": 8192,
+     "quant": "UD-Q5_K_XL"
+    },
+    {
+     "id": "qwen3.5-4b--gguf-bf16",
+     "label": "GGUF BF16 · llama.cpp",
+     "engine": "llamacpp",
+     "format": "BF16",
+     "source": "unsloth/Qwen3.5-4B-GGUF",
+     "files": [
+      {
+       "path": "Qwen3.5-4B-BF16.gguf",
+       "size": 8424393632,
+       "sha256": "9e6e2841a75f503ccb330831832fd7861266e187e0dbf149a954219ccb8c197a"
+      }
+     ],
+     "primary": "Qwen3.5-4B-BF16.gguf",
+     "download_bytes": 8424393632,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 16,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "BF16"
+    }
+   ]
+  },
+  {
+   "id": "ornith-1.5-9b",
+   "family": "Ornith-1.5-9B",
+   "vendor": "Ornith AI",
+   "license": "Ver repositorio",
+   "model_type": "dense",
+   "params_b": 9,
+   "active_b": 9,
+   "notes": {
+    "es": "Modelo de 9B en GGUF, alternativa ligera para GPU de 8 GB o CPU.",
+    "en": "9B GGUF model, a light alternative for 8 GB GPUs or CPU."
+   },
+   "links": {
+    "huggingface": "https://huggingface.co/ornith-ai/Ornith-1.5-9B-GGUF"
+   },
+   "packs": [
+    {
+     "id": "ornith-1.5-9b--gguf-q4-k-m",
+     "label": "GGUF Q4_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "Q4_K_M",
+     "source": "ornith-ai/Ornith-1.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Ornith-1.5-9B-Q4_K_M.gguf",
+       "size": 5780090816,
+       "sha256": "70c112196e0b7023803c9762752e46d29e612a92c83f995bc3ba1ceb07e8fab6"
+      }
+     ],
+     "primary": "Ornith-1.5-9B-Q4_K_M.gguf",
+     "download_bytes": 5780090816,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 12,
+      "disk_gb": 13,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "Q4_K_M",
+     "recommended": true
+    },
+    {
+     "id": "ornith-1.5-9b--gguf-q5-k-m",
+     "label": "GGUF Q5_K_M · llama.cpp",
+     "engine": "llamacpp",
+     "format": "Q5_K_M",
+     "source": "ornith-ai/Ornith-1.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Ornith-1.5-9B-Q5_K_M.gguf",
+       "size": 6642544576,
+       "sha256": "e4d9634a3b6546a5c00a8680568fe1125f6c98c704ee51ae52ba07650fb4247d"
+      }
+     ],
+     "primary": "Ornith-1.5-9B-Q5_K_M.gguf",
+     "download_bytes": 6642544576,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 14,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "Q5_K_M"
+    },
+    {
+     "id": "ornith-1.5-9b--gguf-q6-k",
+     "label": "GGUF Q6_K · llama.cpp",
+     "engine": "llamacpp",
+     "format": "Q6_K",
+     "source": "ornith-ai/Ornith-1.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Ornith-1.5-9B-Q6_K.gguf",
+       "size": 7558901696,
+       "sha256": "b6f76e74f86245b3caee014b797c10dca931c4dfdaabfb134eab655f81e4154a"
+      }
+     ],
+     "primary": "Ornith-1.5-9B-Q6_K.gguf",
+     "download_bytes": 7558901696,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 12,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 16,
+      "disk_gb": 15,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "Q6_K"
+    },
+    {
+     "id": "ornith-1.5-9b--gguf-q8-0",
+     "label": "GGUF Q8_0 · llama.cpp",
+     "engine": "llamacpp",
+     "format": "Q8_0",
+     "source": "ornith-ai/Ornith-1.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Ornith-1.5-9B-Q8_0.gguf",
+       "size": 9786060384,
+       "sha256": "22086870b009dbe9815ee752c48a82de930118a7c5ce5599590892ae03b8b010"
+      }
+     ],
+     "primary": "Ornith-1.5-9B-Q8_0.gguf",
+     "download_bytes": 9786060384,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 16,
+      "min_ram_gb": 8,
+      "cpu_only_ram_gb": 24,
+      "disk_gb": 18,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "Q8_0"
+    },
+    {
+     "id": "ornith-1.5-9b--gguf-bf16",
+     "label": "GGUF BF16 · llama.cpp",
+     "engine": "llamacpp",
+     "format": "BF16",
+     "source": "ornith-ai/Ornith-1.5-9B-GGUF",
+     "files": [
+      {
+       "path": "Ornith-1.5-9B-BF16.gguf",
+       "size": 18407321184,
+       "sha256": "a72af9b7f34727a49e030627092e7ebd782e9c3459a0c95afa4b9a07a8650f50"
+      }
+     ],
+     "primary": "Ornith-1.5-9B-BF16.gguf",
+     "download_bytes": 18407321184,
+     "requirements": {
+      "mode": "dense",
+      "min_vram_gb": 32,
+      "min_ram_gb": 12,
+      "cpu_only_ram_gb": 32,
+      "disk_gb": 28,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "BF16"
+    }
+   ]
+  }
+ ]
+}

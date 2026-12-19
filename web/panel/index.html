@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1018">
+<title>AutoServer AI</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<div id="app" class="app">
+  <aside class="side">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="24" height="24"><path d="M5 27 12 5h4l7 22h-4.6l-1.6-5.4H10.9L9.4 27zm6.7-9h5l-2.5-8z" fill="currentColor"/></svg>
+      </span>
+      <div class="brand-text">
+        <strong>AutoServer AI</strong>
+        <span id="brandSub">Panel local</span>
+      </div>
+    </div>
+    <nav id="nav" class="nav" aria-label="Secciones">
+      <button type="button" class="nav-btn active" data-tab="home">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3 2.5 11h3v9h5v-6h3v6h5v-9h3z" fill="currentColor"/></svg>
+        <span data-i18n="tab.home">Inicio</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="models">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7zm0 2.3 6.5 3.6L12 11.5 5.5 7.9zM5 9.7l6 3.3v6.8l-6-3.3zm8 10.1V13l6-3.3v6.8z" fill="currentColor"/></svg>
+        <span data-i18n="tab.models">Modelos</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="clients">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm1 2v9h14V6zm4 12h6v2H9z" fill="currentColor"/></svg>
+        <span data-i18n="tab.clients">Clientes</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="share">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M18 8a3 3 0 1 0-2.83-4 3 3 0 0 0 2.83 4zm-6.6-1.3L5.5 11H2v2h3.5l5.9 4.3a3 3 0 1 0 1.2-1.6L8.8 12l3.8-3.7a3 3 0 1 0-1.2-1.6z" fill="currentColor"/></svg>
+        <span data-i18n="tab.share">Compartir</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.3 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.5 2 1.5a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.3-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.5zM12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" fill="currentColor"/></svg>
+        <span data-i18n="tab.settings">Ajustes</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="logs">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm2 4v2h10V7zm0 4v2h10v-2zm0 4v2h7v-2z" fill="currentColor"/></svg>
+        <span data-i18n="tab.logs">Registro</span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <button id="langBtn" type="button" class="btn ghost small lang-btn">English</button>
+      <div class="side-status">
+        <span id="sideDot" class="dot off"></span>
+        <span id="sideStatus">—</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="pageTitle">Inicio</h1>
+        <p id="pageSub" class="sub"></p>
+      </div>
+      <div class="topbar-right">
+        <span id="platformTag" class="pill soft"></span>
+        <span id="hwChip" class="pill soft" title=""></span>
+      </div>
+    </header>
+
+    <div id="jobBar" class="job-bar" hidden>
+      <div class="job-row">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="job-text">
+          <strong id="jobTitle">—</strong>
+          <span id="jobDetail" class="dim"></span>
+        </div>
+        <span id="jobPct" class="job-pct"></span>
+        <button id="jobCancel" type="button" class="btn ghost small">Cancelar</button>
+      </div>
+      <div class="bar"><div id="jobFill" class="bar-fill"></div></div>
+    </div>
+
+    <section id="view" class="view" aria-live="polite"></section>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button id="modalClose" type="button" class="btn ghost small" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<div id="authScreen" class="auth" hidden>
+  <div class="auth-card">
+    <h2 id="authTitle">AutoServer AI</h2>
+    <p id="authText"></p>
+  </div>
+</div>
+
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

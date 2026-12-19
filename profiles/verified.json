@@ -1,0 +1,30 @@
+[
+  {
+    "id": "k32-dflash2-6-int8",
+    "key": "fast",
+    "name": {"es": "Rápido", "en": "Fast"},
+    "context": 40960,
+    "output": 8192,
+    "reasoning": "high",
+    "kv": "int8",
+    "drafter": "dflash2",
+    "spec": 6,
+    "vram_reserve_mib": 832,
+    "observed": {"peakVRAMMiB": 11050.0, "peakSystemRAM": 28919894016, "testedPrompt": 32870},
+    "verified_on": "Qwen4-35B-A3B NVFP4 (Basalt 0.8.0)"
+  },
+  {
+    "id": "k128-dflash2-6-int8",
+    "key": "balanced",
+    "name": {"es": "Equilibrado", "en": "Balanced"},
+    "context": 139264,
+    "output": 8192,
+    "reasoning": "high",
+    "kv": "int8",
+    "drafter": "dflash2",
+    "spec": 6,
+    "vram_reserve_mib": 832,
+    "observed": {"peakVRAMMiB": 11031.0, "peakSystemRAM": 29811589120, "testedPrompt": 131476},
+    "verified_on": "Qwen4-35B-A3B NVFP4 (Basalt 0.8.0)"
+  }
+]

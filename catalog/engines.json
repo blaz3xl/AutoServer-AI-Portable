@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "python": {
+    "windows_embed": {
+      "windows-x64": {
+        "version": "3.12.10",
+        "url": "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip",
+        "size": 11133606,
+        "sha256": "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
+      }
+    },
+    "min_version": [3, 9],
+    "basalt_min_version": [3, 12],
+    "deps": [
+      ["numpy", "2.5.3"],
+      ["jinja2", "3.1.6"],
+      ["markupsafe", "3.0.3"],
+      ["regex", "2026.9.10"],
+      ["pyyaml", "6.0.3"],
+      ["tqdm", "4.70.1"],
+      ["pillow", "12.3.0"],
+      ["pypdf", "7.0.1"],
+      ["psutil", "7.2.2"],
+      ["colorama", "0.4.6"]
+    ]
+  },
+  "basalt": {
+    "version": "0.8.0",
+    "tag": "v0.8.0",
+    "repo": "jesdga95/basalt",
+    "requires": "NVIDIA Blackwell (sm_120/sm_121) con controlador CUDA 13",
+    "requires_en": "NVIDIA Blackwell (sm_120/sm_121) with CUDA 13 driver",
+    "assets": {
+      "windows-x64": {
+        "url": "https://github.com/jesdga95/basalt/releases/download/v0.8.0/basalt-v0.8.0-windows-x64.zip",
+        "size": 91517185,
+        "sha256": "2fdcc6b2a0644152b075539fbabb11671398afb20a45163283024eed8b5a26bd"
+      },
+      "windows-arm64": {
+        "url": "https://github.com/jesdga95/basalt/releases/download/v0.8.0/basalt-v0.8.0-windows-arm64.zip",
+        "size": 90896089,
+        "sha256": "60f8a290701193002f7880507cdf10922acfe0191aee12b3f99f98322cda8e56"
+      },
+      "linux-x64": {
+        "url": "https://github.com/jesdga95/basalt/releases/download/v0.8.0/basalt-v0.8.0-linux-x64.tar.gz",
+        "size": 95759592,
+        "sha256": "f398fc998b1d54136c400684607c6e0ee2bb2c4169f179c700976c7da0da85bd"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/jesdga95/basalt/releases/download/v0.8.0/basalt-v0.8.0-linux-arm64.tar.gz",
+        "size": 93423347,
+        "sha256": "c6397456f127008ee101e6bbbccc48f1cf8dfe7c15a2bfc8912432e214801927"
+      }
+    },
+    "cublas": {
+      "windows-x64": {
+        "url": "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/windows-x86_64/libcublas-windows-x86_64-13.1.0.3-archive.zip",
+        "size": 403672823,
+        "sha256": "4ac4847bbe4f7709b244956fcfc32197a2954ee70b155cb67eebd9ee26f7e339"
+      },
+      "linux-x64": {
+        "url": "https://developer.download.nvidia.com/compute/cuda/redist/libcublas/linux-x86_64/libcublas-linux-x86_64-13.1.0.3-archive.tar.xz",
+        "size": 838952932,
+        "sha256": "88bc951efd906032a371153ca61975e0d9c4761e4012169169a6b3a47931606e"
+      }
+    }
+  },
+  "llamacpp": {
+    "tag": "b13504",
+    "release_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13504",
+    "assets": {
+      "windows-x64": {
+        "cpu": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-win-cpu-x64.zip",
+          "size": 27716421,
+          "sha256": "f8647c89d4667cfcde779ac2b748cf200972604cb6e3ecda672c04af958f2226"
+        },
+        "cuda": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-win-cuda-13.5-x64.zip",
+          "size": 240398621,
+          "sha256": "f4bca873d38ab2526401fc087399d6053eda474a241fdd9f01226f148743ee97"
+        },
+        "cuda12": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-win-cuda-12.4-x64.zip",
+          "size": 407798597,
+          "sha256": "7da8b889eac4ea99722437f7d22ac5e3cb30c0084da8a0d907fa46b0dfe9ebde"
+        }
+      },
+      "windows-arm64": {
+        "cpu": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-win-cpu-arm64.zip",
+          "size": 15550139,
+          "sha256": "79a7145c4970e3d8e774d2eef8268b77f39c3e36b33fe08a956f2a8eb3e8070a"
+        },
+        "cuda": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-win-cuda-13.5-arm64.zip",
+          "size": 227480840,
+          "sha256": "b1e1a84f180515e38fac89ec87dd8c31613aa1770fe3ed9715b015e77d579041"
+        }
+      },
+      "linux-x64": {
+        "cpu": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-ubuntu-x64.tar.gz",
+          "size": 24788858,
+          "sha256": "651c6e2004520c31a3dd2ef6dd37cf89c5ce434c28249bb85bc88e287000e354"
+        },
+        "cuda": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-ubuntu-cuda-13.5-x64.tar.gz",
+          "size": 238305935,
+          "sha256": "79c405fbb352973fff0f18e002f3368e601f3734981676e4e4227e32beac1dee"
+        }
+      },
+      "linux-arm64": {
+        "cpu": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-ubuntu-arm64.tar.gz",
+          "size": 20190570,
+          "sha256": "6593d394990f23a446ae55cf6a249e1357cc6c3ae51bb4139158b02c0ec4b267"
+        }
+      },
+      "macos-arm64": {
+        "metal": {
+          "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13504/llama-b13504-bin-macos-arm64.tar.gz",
+          "size": 17854526,
+          "sha256": "70aa1778291e8538a2fbb70ab7a932dcee59a0c060bea39b1ffe02efb0b0bc8b"
+        }
+      }
+    }
+  },
+  "cloudflared": {
+    "version": "2026.12.2",
+    "repo": "cloudflare/cloudflared",
+    "assets": {
+      "windows-x64": {
+        "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-windows-amd64.exe",
+        "size": 56006800,
+        "sha256": "6957105acaf646bd45a85f651057bde93738a7124dc41d6324f8abfe530a7264",
+        "archive": "exe"
+      },
+      "windows-arm64": {
+        "url": "",
+        "size": null,
+        "sha256": null,
+        "archive": "exe"
+      },
+      "linux-x64": {
+        "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-linux-amd64",
+        "size": 40733367,
+        "sha256": "758796d8fdea3c095a6899865e50a7a80b99d12d63a6e0e881ac14dcb1da51c2",
+        "archive": "bin"
+      },
+      "linux-arm64": {
+        "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-linux-arm64",
+        "size": 38129246,
+        "sha256": "4dcab96c353485a9b7f3919c2762f2875560553469460c821a696b6f16e2d947",
+        "archive": "bin"
+      },
+      "macos-arm64": {
+        "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-arm64.tgz",
+        "size": 20120113,
+        "sha256": "9a01239dc2fbdb1af4b7ea7230db612069ae2e6a2ca4466ee70e18b04b7156e3",
+        "archive": "tgz"
+      },
+      "macos-x64": {
+        "url": "https://github.com/cloudflare/cloudflared/releases/download/2026.12.2/cloudflared-darwin-amd64.tgz",
+        "size": 22082726,
+        "sha256": "f64432dc7b116f78f70853900cc2bb2fd8bc2d9b38acd704b23dcdce2cacfa97",
+        "archive": "tgz"
+      }
+    }
+  },
+  "clients": {
+    "opencode": {
+      "version": "v2.6.4",
+      "repo": "anomalyco/opencode",
+      "assets": {
+        "windows-x64": {
+          "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-windows-x64.zip",
+          "size": 130741810,
+          "sha256": "7c4144022253c815081f220c9a41ec1dd0177f731b3c82a433d581aea9d7b760",
+          "archive": "zip"
+        },
+        "windows-arm64": {
+          "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-windows-arm64.zip",
+          "size": 123415580,
+          "sha256": "573f4637ea57a3b8032070e3e0ffcc5ac928cbc1e3d0e24684b57635f5a45663",
+          "archive": "zip"
+        },
+        "linux-x64": {
+          "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-linux-x64.tar.gz",
+          "size": 129242444,
+          "sha256": "df2551f1e95cb7f2a2582643303693faf09d0cda16689d5f9f7b1ff380bdd170",
+          "archive": "tgz"
+        },
+        "linux-arm64": {
+          "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-linux-arm64.tar.gz",
+          "size": 127069543,
+          "sha256": "14416c34a8b777a9f4f1631eb17b6c4d075c0c7b9a715d45eb7782217437af19",
+          "archive": "tgz"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-darwin-arm64.zip",
+          "size": 113260601,
+          "sha256": "48cf893a28a3df18c03a541a2174dfe35fd0cdb316ceb841544500bcfaafc197",
+          "archive": "zip"
+        },
+        "macos-x64": {
+          "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-darwin-x64.zip",
+          "size": 113517831,
+          "sha256": "f96d1a9c8db1c083edcff77414a8ff401449d66f388a817d3492eca99da63a18",
+          "archive": "zip"
+        }
+      }
+    },
+    "codex": {
+      "version": "rust-v0.179.0",
+      "repo": "openai/codex",
+      "assets": {
+        "windows-x64": {
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-x86_64-pc-windows-msvc.exe.zip",
+          "size": 205904572,
+          "sha256": "d82d17aad11c86801df9d00182335bd20e95e6dd412abeef5fde441387e2873d",
+          "archive": "zip"
+        },
+        "windows-arm64": {
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-aarch64-pc-windows-msvc.exe.zip",
+          "size": 190742225,
+          "sha256": "d5305aba4639e2d5aeae453427d1939ec8161c6634494dc9d083a2f81de08a78",
+          "archive": "zip"
+        },
+        "linux-x64": {
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-x86_64-unknown-linux-musl.tar.gz",
+          "size": 125716598,
+          "sha256": "8b465d21c85547983e2b4c789f5c05075b746fcff7cd67455b65481c78c93e74",
+          "archive": "tgz"
+        },
+        "linux-arm64": {
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-aarch64-unknown-linux-musl.tar.gz",
+          "size": 127298425,
+          "sha256": "822d7addc8c196cb61a6e34a6f5f95bbd8a60932c348784e70d6535582097a04",
+          "archive": "tgz"
+        },
+        "macos-arm64": {
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-aarch64-apple-darwin.tar.gz",
+          "size": 119935290,
+          "sha256": "284f2bc9c57035c21502ccbec64ffee0f3b10f869f84c639b2cfaf636c9bfb60",
+          "archive": "tgz"
+        },
+        "macos-x64": {
+          "url": "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-x86_64-apple-darwin.tar.gz",
+          "size": 130017036,
+          "sha256": "f5fc19594f8154963cb3f38eb9fd1f98c2f5288a6c7f2b3a6ae5b76aab0011ff",
+          "archive": "tgz"
+        }
+      }
+    },
+    "claude": {
+      "channel_url": "https://downloads.claude.ai/claude-code-releases/stable",
+      "download_base": "https://downloads.claude.ai/claude-code-releases",
+      "platforms": {
+        "windows-x64": "win32-x64",
+        "windows-arm64": "win32-arm64",
+        "linux-x64": "linux-x64",
+        "linux-arm64": "linux-arm64",
+        "macos-arm64": "darwin-arm64",
+        "macos-x64": "darwin-x64"
+      }
+    }
+  }
+}

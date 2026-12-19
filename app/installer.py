@@ -1,0 +1,901 @@
+"""Descargas e instalación portable: motores, modelos, herramientas y clientes.
+
+Todo se descarga con verificación SHA-256 cuando está disponible y se guarda
+dentro de la carpeta del producto (engine/, tools/, model/, runtime/, client/).
+Los archivos temporales viven en cache/downloads.
+"""
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import os
+import re
+import shutil
+import stat
+import sys
+import tarfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path
+
+import catalog
+import hardware
+import network
+from as_core import (APP, CACHE, CATALOG_DIR, CLIENT_DIR, ENGINE_DIR, IS_MAC, IS_WIN, LOGS, MODEL_DIR,
+                     ROOT, STATE, TOOLS, USER_AGENT, atomic_write, client_bin, ensure_dirs, load_settings,
+                     platform_tag, read_json, save_json, sha256_file, utc)
+
+DOWNLOAD_TIMEOUT = 60
+CHUNK = 1024 * 512
+
+
+class InstallError(Exception):
+    """Error de instalación con clave de traducción (err.*)."""
+
+    def __init__(self, key: str, **kw):
+        self.key = key
+        self.kw = kw
+        super().__init__(key)
+
+
+# ---------------------------------------------------------------------------
+# Progreso de tareas (legible por el panel)
+# ---------------------------------------------------------------------------
+def progress_path() -> Path:
+    ensure_dirs()
+    return STATE / "progress.json"
+
+
+def set_progress(**fields) -> None:
+    cur = read_json(progress_path(), {}) or {}
+    cur.update(fields)
+    cur["updated"] = time.time()
+    save_json(progress_path(), cur)
+
+
+def get_progress() -> dict:
+    return read_json(progress_path(), {}) or {}
+
+
+def clear_progress() -> None:
+    save_json(progress_path(), {"task": None, "status": "idle", "updated": time.time()})
+
+
+# ---------------------------------------------------------------------------
+# JSON remoto y descargas
+# ---------------------------------------------------------------------------
+def http_json(url: str, timeout: int = 25):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def engines_config() -> dict:
+    data = read_json(CATALOG_DIR / "engines.json", None)
+    if not isinstance(data, dict):
+        raise InstallError("err.catalog")
+    return data
+
+
+def _fmt_bytes(n) -> str:
+    try:
+        n = float(n)
+    except (TypeError, ValueError):
+        return "?"
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if abs(n) < 1024.0 or unit == "TB":
+            return f"{n:.1f} {unit}" if unit != "B" else f"{n:.0f} B"
+        n /= 1024.0
+    return "?"
+
+
+def download(url: str, dest, sha256: str | None = None, size: int | None = None,
+             label: str | None = None, task: str = "download", timeout: int = DOWNLOAD_TIMEOUT) -> Path:
+    """Descarga url a dest verificando tamaño y SHA-256. Reanuda si existe .part válido."""
+    if not url:
+        raise InstallError("err.download", what=label or "?", detail="sin URL")
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_file():
+        ok = True
+        if size and dest.stat().st_size != int(size):
+            ok = False
+        if ok and sha256:
+            ok = sha256_file(dest) == sha256.lower()
+        if ok:
+            return dest
+        dest.unlink(missing_ok=True)
+    if size:
+        need = int(size) - (dest.stat().st_size if dest.exists() else 0)
+        with contextlib.suppress(OSError):
+            if shutil.disk_usage(str(dest.parent)).free < need + 256 * 1024 * 1024:
+                raise InstallError("err.disk", need=_fmt_bytes(need), free=_fmt_bytes(shutil.disk_usage(str(dest.parent)).free))
+    part = dest.with_name(dest.name + ".part")
+    last_err = None
+    for attempt in range(3):
+        try:
+            existing = part.stat().st_size if part.is_file() else 0
+            headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+            if existing and size and existing < int(size):
+                headers["Range"] = f"bytes={existing}-"
+            else:
+                existing = 0
+                if part.exists():
+                    part.unlink()
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as res:
+                status = getattr(res, "status", 200)
+                if existing and status != 206:
+                    existing = 0
+                total = size
+                if not total:
+                    cl = res.headers.get("Content-Length")
+                    total = (int(cl) + existing) if cl and cl.isdigit() else None
+                mode = "ab" if existing else "wb"
+                done = existing
+                started = time.time()
+                last_update = 0.0
+                set_progress(task=task, status="running", label=label or dest.name, file=dest.name,
+                             done=done, total=total, percent=round(100.0 * done / total, 1) if total else None,
+                             speed_bps=0, message=None, error=None)
+                with open(part, mode) as f:
+                    while True:
+                        buf = res.read(CHUNK)
+                        if not buf:
+                            break
+                        f.write(buf)
+                        done += len(buf)
+                        now = time.time()
+                        if now - last_update >= 0.4:
+                            last_update = now
+                            elapsed = max(now - started, 0.001)
+                            speed = (done - existing) / elapsed
+                            eta = int((total - done) / speed) if total and speed > 0 else None
+                            set_progress(task=task, status="running", label=label or dest.name, file=dest.name,
+                                         done=done, total=total,
+                                         percent=round(100.0 * done / total, 1) if total else None,
+                                         speed_bps=int(speed), eta_s=eta, message=None, error=None)
+            if size and part.stat().st_size != int(size):
+                raise IOError(f"tamaño inesperado ({part.stat().st_size} != {size})")
+            if sha256:
+                got = sha256_file(part)
+                if got != sha256.lower():
+                    part.unlink(missing_ok=True)
+                    raise InstallError("err.hash", what=label or dest.name)
+            os.replace(str(part), str(dest))
+            return dest
+        except InstallError:
+            raise
+        except Exception as e:  # red, HTTP, timeout…
+            last_err = e
+            time.sleep(1.0 + attempt)
+    raise InstallError("err.download", what=label or dest.name, detail=str(last_err)[:200])
+
+
+# ---------------------------------------------------------------------------
+# Extracción segura de archivos
+# ---------------------------------------------------------------------------
+def _inside(base: Path, target: Path) -> bool:
+    try:
+        target.resolve().relative_to(base.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def _member_ok(base: Path, name: str) -> bool:
+    if not name or name.startswith("/") or name.startswith("\\") or "\x00" in name:
+        return False
+    norm = name.replace("\\", "/")
+    parts = norm.split("/")
+    if any(p == ".." for p in parts):
+        return False
+    if re.match(r"^[A-Za-z]:", norm):
+        return False
+    return _inside(base, base / norm)
+
+
+def safe_extract(archive, dest, kind: str | None = None) -> Path:
+    """Extrae zip/tar.gz en dest sin permitir rutas fuera de dest ni symlinks externos."""
+    archive = Path(archive)
+    dest = Path(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    name = archive.name.lower()
+    if kind is None:
+        kind = "zip" if name.endswith(".zip") else "tar"
+    if kind == "zip":
+        with zipfile.ZipFile(archive) as z:
+            for info in z.infolist():
+                if info.is_dir():
+                    continue
+                if not _member_ok(dest, info.filename):
+                    continue
+                mode = (info.external_attr >> 16) & 0o170000
+                if mode == stat.S_IFLNK:
+                    continue  # no se aceptan enlaces simbólicos desde zip
+                out = dest / info.filename.replace("\\", "/")
+                out.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(info) as src, open(out, "wb") as dst:
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                perm = (info.external_attr >> 16) & 0o777
+                if perm & 0o111:
+                    with contextlib.suppress(OSError):
+                        os.chmod(out, os.stat(out).st_mode | 0o755)
+        return dest
+    # tar (posiblemente comprimido)
+    with tarfile.open(archive, "r:*") as t:
+        for m in t.getmembers():
+            if not _member_ok(dest, m.name):
+                continue
+            out = dest / m.name
+            if m.isdir():
+                out.mkdir(parents=True, exist_ok=True)
+            elif m.issym():
+                link = m.linkname
+                if os.path.isabs(link):
+                    continue
+                if not _inside(dest, (out.parent / link)):
+                    continue
+                out.parent.mkdir(parents=True, exist_ok=True)
+                if out.exists() or out.is_symlink():
+                    out.unlink()
+                os.symlink(link, out)
+            elif m.isfile():
+                out.parent.mkdir(parents=True, exist_ok=True)
+                src = t.extractfile(m)
+                if src is None:
+                    continue
+                with src, open(out, "wb") as dst:
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                mode_bits = (m.mode & 0o777) | 0o600
+                with contextlib.suppress(OSError):
+                    os.chmod(out, mode_bits)
+            # hardlinks y dispositivos se ignoran
+    return dest
+
+
+def _flatten_single_dir(directory: Path) -> None:
+    """Si directory contiene una única carpeta, mueve su contenido a directory."""
+    entries = [p for p in directory.iterdir() if p.name not in (".gitattributes",)]
+    if len(entries) == 1 and entries[0].is_dir():
+        inner = entries[0]
+        for child in list(inner.iterdir()):
+            shutil.move(str(child), str(directory / child.name))
+        inner.rmdir()
+
+
+def _replace_dir(src_new: Path, target: Path) -> None:
+    """Sustituye target por src_new de forma razonablemente atómica."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    old = target.with_name(target.name + ".old-" + str(int(time.time())))
+    if target.exists():
+        os.replace(str(target), str(old))
+    try:
+        os.replace(str(src_new), str(target))
+    except Exception:
+        if old.exists() and not target.exists():
+            os.replace(str(old), str(target))
+        raise
+    shutil.rmtree(old, ignore_errors=True)
+
+
+def _is_exec(path: Path) -> bool:
+    if IS_WIN:
+        return True
+    try:
+        os.chmod(path, os.stat(path).st_mode | 0o755)
+    except OSError:
+        pass
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Dependencias Python (ruedas de PyPI extraídas sin pip)
+# ---------------------------------------------------------------------------
+def deps_dir() -> Path:
+    if IS_WIN:
+        return ROOT / "runtime" / "Lib" / "site-packages"
+    return ROOT / "runtime" / "pylibs"
+
+
+def _wheel_score(filename: str, py_ver: tuple[int, int], tag: str, machine: str) -> int | None:
+    if not filename.endswith(".whl"):
+        return None
+    stem = filename[:-4]
+    parts = stem.split("-")
+    if len(parts) < 5:
+        return None
+    py_tags, abi_tags, plat_tags = parts[-3].split("."), parts[-2].split("."), parts[-1].split(".")
+    major, minor = py_ver
+    # Plataforma
+    plat_ok = False
+    plat_score = 0
+    for p in plat_tags:
+        if p == "any":
+            plat_ok, plat_score = True, 0
+        elif IS_WIN:
+            if tag == "windows-x64" and p == "win_amd64":
+                plat_ok, plat_score = True, 5
+            elif tag == "windows-arm64" and p == "win_arm64":
+                plat_ok, plat_score = True, 5
+        elif IS_MAC:
+            if machine == "arm64" and p.endswith("arm64") and p.startswith("macosx"):
+                plat_ok, plat_score = True, 5
+            elif machine == "x86_64" and (p.endswith("x86_64") or p.endswith("intel")) and p.startswith("macosx"):
+                plat_ok, plat_score = True, 5
+        else:
+            if tag == "linux-x64" and ("x86_64" in p) and p.startswith("manylinux"):
+                plat_ok, plat_score = True, 5
+            elif tag == "linux-arm64" and ("aarch64" in p) and p.startswith("manylinux"):
+                plat_ok, plat_score = True, 5
+    if not plat_ok:
+        return None
+    # ABI / Python
+    best = None
+    for a in abi_tags:
+        for p in py_tags:
+            score = None
+            if a == "none" and p in ("py3", f"py{major}", f"py{major}{minor}"):
+                score = 1
+            elif a == "abi3" and p.startswith("cp3"):
+                try:
+                    v = int(p[3:])
+                    if v <= major * 10 + minor:
+                        score = 3
+                except ValueError:
+                    pass
+            elif a == f"cp{major}{minor}" and p == f"cp{major}{minor}":
+                score = 6
+            if score is not None and (best is None or score > best):
+                best = score
+    if best is None:
+        return None
+    return best + plat_score
+
+
+def resolve_wheel(pkg: str, version: str) -> dict:
+    data = http_json(f"https://pypi.org/pypi/{urllib.parse.quote(pkg)}/{urllib.parse.quote(version)}/json", timeout=25)
+    py_ver = (sys.version_info[0], sys.version_info[1])
+    tag = platform_tag()
+    machine = os.uname().machine if hasattr(os, "uname") else os.environ.get("PROCESSOR_ARCHITECTURE", "")
+    machine = (machine or "").lower()
+    best = None
+    for f in data.get("urls", []):
+        fn = f.get("filename") or ""
+        score = _wheel_score(fn, py_ver, tag, machine)
+        if score is None:
+            continue
+        if best is None or score > best[0]:
+            best = (score, f)
+    if not best:
+        raise InstallError("err.download", what=f"{pkg}=={version}", detail="sin rueda compatible")
+    f = best[1]
+    return {"url": f["url"], "filename": f["filename"], "sha256": (f.get("digests") or {}).get("sha256"),
+            "size": f.get("size")}
+
+
+def install_python_deps(force: bool = False) -> dict:
+    """Descarga e instala las dependencias de Basalt en runtime/ (sin pip)."""
+    eng = engines_config()
+    target = deps_dir()
+    target.mkdir(parents=True, exist_ok=True)
+    marker_p = target / ".asdeps.json"
+    marker = read_json(marker_p, {}) or {}
+    added = []
+    for pkg, version in eng["python"]["deps"]:
+        key = f"{pkg}=={version}"
+        if not force and marker.get(pkg) == version:
+            continue
+        w = resolve_wheel(pkg, version)
+        cache_file = CACHE / "downloads" / "wheels" / w["filename"]
+        download(w["url"], cache_file, sha256=w["sha256"], size=w.get("size"), label=w["filename"], task="deps")
+        with zipfile.ZipFile(cache_file) as z:
+            for info in z.infolist():
+                if info.is_dir() or not _member_ok(target, info.filename):
+                    continue
+                out = target / info.filename
+                out.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(info) as src, open(out, "wb") as dst:
+                    shutil.copyfileobj(src, dst)
+        marker[pkg] = version
+        added.append(key)
+        save_json(marker_p, marker)
+    return {"installed": added, "dir": str(target)}
+
+
+# ---------------------------------------------------------------------------
+# Motores
+# ---------------------------------------------------------------------------
+def engine_state() -> dict:
+    return read_json(STATE / "engines.json", {}) or {}
+
+
+def _save_engine_state(key: str, value: dict) -> None:
+    st = engine_state()
+    st[key] = value
+    save_json(STATE / "engines.json", st)
+
+
+def basalt_binary() -> Path:
+    return ENGINE_DIR / "bin" / client_bin("basalt")
+
+
+def basalt_installed() -> bool:
+    return basalt_binary().is_file()
+
+
+def basalt_launch_dir() -> Path:
+    """Carpeta que contiene bin/, serve/, data/ (por si el archivo se extrajo con carpeta raíz)."""
+    if (ENGINE_DIR / "bin").is_dir() and (ENGINE_DIR / "serve").is_dir():
+        return ENGINE_DIR
+    for d in sorted(ENGINE_DIR.glob("basalt-*")):
+        if (d / "bin").is_dir() and (d / "serve").is_dir():
+            return d
+    return ENGINE_DIR
+
+
+def install_basalt(lang: str = "es") -> dict:
+    eng = engines_config()["basalt"]
+    tag = platform_tag()
+    asset = eng["assets"].get(tag)
+    if not asset:
+        raise InstallError("err.engine_platform", engine="Basalt", platform=tag)
+    if not IS_WIN and sys.version_info < (3, 12):
+        raise InstallError("err.python312")
+    set_progress(task="engine", target="basalt", status="running", label=f"Basalt {eng['version']} ({tag})",
+                 percent=0, done=0, total=asset.get("size"), message=None, error=None)
+    ext = ".zip" if asset["url"].endswith(".zip") else ".tar.gz"
+    archive = download(asset["url"], CACHE / "downloads" / f"basalt-{eng['version']}-{tag}{ext}",
+                       sha256=asset["sha256"], size=asset.get("size"),
+                       label=f"Basalt {eng['version']}", task="engine")
+    tmp = ENGINE_DIR.with_name("engine.new")
+    if tmp.exists():
+        shutil.rmtree(tmp, ignore_errors=True)
+    safe_extract(archive, tmp)
+    _flatten_single_dir(tmp)
+    # cuBLAS (NVIDIA) junto al binario
+    cb = (eng.get("cublas") or {}).get(tag)
+    if cb and cb.get("url"):
+        set_progress(task="engine", target="basalt", status="running", label="cuBLAS (NVIDIA)",
+                     percent=0, done=0, total=cb.get("size"), message=None, error=None)
+        cext = ".zip" if cb["url"].endswith(".zip") else ".tar.xz"
+        cfile = download(cb["url"], CACHE / "downloads" / f"cublas-{tag}{cext}", sha256=cb.get("sha256"),
+                         size=cb.get("size"), label="cuBLAS", task="engine")
+        _extract_libs(cfile, tmp / "bin")
+    if IS_WIN:
+        # Asegurar runtime de Python embebido y dependencias dentro de runtime/
+        if not (ROOT / "runtime" / "python.exe").is_file():
+            we = engines_config()["python"]["windows_embed"].get("windows-x64")
+            if we:
+                zipf = download(we["url"], CACHE / "downloads" / os.path.basename(we["url"]),
+                                sha256=we["sha256"], size=we.get("size"), label="Python embebido", task="engine")
+                setup_windows_embed(zipf)
+    install_python_deps()
+    _replace_dir(tmp, ENGINE_DIR)
+    d = basalt_launch_dir()
+    _is_exec(d / "bin" / client_bin("basalt"))
+    _is_exec(d / "bin" / client_bin("basalt-bench"))
+    _save_engine_state("basalt", {"version": eng["version"], "platform": tag, "dir": str(d), "installed_at": utc()})
+    set_progress(task="engine", target="basalt", status="done", percent=100, message=None, error=None)
+    return {"engine": "basalt", "version": eng["version"], "dir": str(d)}
+
+
+def _extract_libs(archive: Path, dest: Path) -> list[str]:
+    """Extrae solo bibliotecas (cublas/cublasLt) de un archivo tar.xz o zip a dest."""
+    dest.mkdir(parents=True, exist_ok=True)
+    out = []
+
+    def wanted(name: str) -> bool:
+        base = os.path.basename(name).lower()
+        if not base or base.startswith("."):
+            return False
+        if base.endswith((".dll", ".so")) or ".so." in base:
+            return ("cublas" in base) and not base.endswith(".a")
+        return False
+
+    tmp = dest.parent / (".libs-" + str(int(time.time())))
+    if tmp.exists():
+        shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    try:
+        safe_extract(archive, tmp)
+        for root, _, files in os.walk(tmp):
+            for fn in files:
+                if wanted(fn):
+                    target = dest / fn
+                    shutil.copy2(os.path.join(root, fn), target)
+                    _is_exec(target)
+                    out.append(fn)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return out
+
+
+def setup_windows_embed(zip_path: Path) -> Path:
+    """Descomprime Python embebible en runtime/ y habilita Lib\\site-packages."""
+    rt = ROOT / "runtime"
+    rt.mkdir(parents=True, exist_ok=True)
+    safe_extract(zip_path, rt)
+    for pth in rt.glob("python*._pth"):
+        lines = pth.read_text(encoding="utf-8", errors="replace").splitlines()
+        if "Lib\\site-packages" not in lines and "Lib/site-packages" not in lines:
+            lines.append("Lib\\site-packages")
+        if "import site" not in lines:
+            lines = [("import site" if x.strip() == "#import site" else x) for x in lines]
+            if "import site" not in lines:
+                lines.append("import site")
+        pth.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    (rt / "Lib" / "site-packages").mkdir(parents=True, exist_ok=True)
+    return rt / "python.exe"
+
+
+def llamacpp_variant(hw: dict | None = None) -> str:
+    hw = hw or hardware.detect(force=True)
+    plat = hw.get("llamacpp_platform")
+    eng = engines_config()["llamacpp"]["assets"].get(plat or "", {})
+    if not eng:
+        raise InstallError("err.engine_platform", engine="llama.cpp", platform=plat or platform_tag())
+    if IS_MAC:
+        return "metal" if "metal" in eng else next(iter(eng))
+    if hw.get("nvidia"):
+        drv = max([hardware._driver_major(g) for g in hw.get("gpus", []) if g.get("vendor") == "nvidia"] or [0])
+        if drv >= 580 and "cuda" in eng:
+            return "cuda"
+        if drv >= 520 and "cuda12" in eng:
+            return "cuda12"
+        if "cuda" in eng:
+            return "cuda"
+    return "cpu" if "cpu" in eng else next(iter(eng))
+
+
+def llamacpp_installed() -> bool:
+    d = llamacpp_dir()
+    return bool(d and (d / client_bin("llama-server")).is_file())
+
+
+def llamacpp_dir() -> Path | None:
+    st = engine_state().get("llamacpp") or {}
+    d = st.get("dir")
+    if d:
+        p = Path(d)
+        if (p / client_bin("llama-server")).is_file():
+            return p
+    return None
+
+
+def llamacpp_status() -> dict:
+    d = llamacpp_dir()
+    st = engine_state().get("llamacpp") or {}
+    return {"installed": bool(d), "dir": str(d) if d else None, "variant": st.get("variant"),
+            "tag": st.get("tag"), "platform": st.get("platform")}
+
+
+def install_llamacpp(lang: str = "es") -> dict:
+    eng = engines_config()["llamacpp"]
+    hw = hardware.detect(force=True)
+    plat = hw.get("llamacpp_platform")
+    group = eng["assets"].get(plat or "")
+    if not group:
+        raise InstallError("err.engine_platform", engine="llama.cpp", platform=plat or platform_tag())
+    variant = llamacpp_variant(hw)
+    asset = group.get(variant) or group[next(iter(group))]
+    if not asset:
+        raise InstallError("err.engine_platform", engine="llama.cpp", platform=plat or "?")
+    tag = eng["tag"]
+    label = f"llama.cpp {tag} ({variant})"
+    set_progress(task="engine", target="llamacpp", status="running", label=label, percent=0, done=0,
+                 total=asset.get("size"), message=None, error=None)
+    ext = ".zip" if asset["url"].endswith(".zip") else ".tar.gz"
+    archive = download(asset["url"], CACHE / "downloads" / f"llama-{tag}-{plat}-{variant}{ext}",
+                       sha256=asset.get("sha256"), size=asset.get("size"), label=label, task="engine")
+    target = TOOLS / "llamacpp" / f"{tag}-{plat}-{variant}"
+    tmp = target.with_name(target.name + ".new")
+    if tmp.exists():
+        shutil.rmtree(tmp, ignore_errors=True)
+    set_progress(task="engine", target="llamacpp", status="running", label=label + " · extrayendo",
+                 percent=100, message=None, error=None)
+    safe_extract(archive, tmp)
+    _flatten_single_dir(tmp)
+    binf = None
+    for cand in (tmp / client_bin("llama-server"), tmp / "bin" / client_bin("llama-server"),
+                 tmp / "build" / "bin" / client_bin("llama-server")):
+        if cand.is_file():
+            binf = cand
+            break
+    if binf is None:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise InstallError("err.download", what=label, detail="no se encontró llama-server")
+    # En Linux/macOS los ejecutables y librerías deben tener permiso de ejecución
+    for sub in (tmp, binf.parent):
+        for p in sub.glob("*"):
+            if p.is_file() and not p.is_symlink():
+                low = p.name.lower()
+                if low.startswith(("llama", "lib", "ggml")) or low.endswith((".dylib", ".so")):
+                    _is_exec(p)
+                    for q in sub.glob(p.name + ".*"):
+                        _is_exec(q)
+    name = target.name
+    final = TOOLS / "llamacpp" / name
+    _replace_dir(tmp, final)
+    d = final
+    if not (d / client_bin("llama-server")).is_file() and (d / "bin" / client_bin("llama-server")).is_file():
+        d = d / "bin"
+    _save_engine_state("llamacpp", {"tag": tag, "variant": variant, "platform": plat, "dir": str(d),
+                                    "installed_at": utc()})
+    set_progress(task="engine", target="llamacpp", status="done", percent=100, message=None, error=None)
+    return {"engine": "llamacpp", "tag": tag, "variant": variant, "dir": str(d)}
+
+
+def install_engine(name: str, lang: str = "es") -> dict:
+    name = (name or "").lower()
+    if name == "basalt":
+        return install_basalt(lang)
+    if name in ("llamacpp", "llama.cpp", "llama"):
+        return install_llamacpp(lang)
+    raise InstallError("err.engine_unknown", engine=name)
+
+
+def engines_status() -> dict:
+    return {
+        "basalt": {"installed": basalt_installed(), "version": engines_config()["basalt"]["version"],
+                   "dir": str(basalt_launch_dir()) if basalt_installed() else None,
+                   "state": engine_state().get("basalt")},
+        "llamacpp": llamacpp_status(),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Cloudflared
+# ---------------------------------------------------------------------------
+def cloudflared_path() -> Path | None:
+    p = TOOLS / "cloudflared" / client_bin("cloudflared")
+    return p if p.is_file() else None
+
+
+def install_cloudflared(lang: str = "es") -> dict:
+    eng = engines_config()["cloudflared"]
+    tag = platform_tag()
+    asset = eng["assets"].get(tag)
+    if not asset or not asset.get("url"):
+        raise InstallError("err.engine_platform", engine="cloudflared", platform=tag)
+    dest_dir = TOOLS / "cloudflared"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    final = dest_dir / client_bin("cloudflared")
+    archive = asset.get("archive", "bin")
+    set_progress(task="tool", target="cloudflared", status="running", label=f"cloudflared {eng['version']}",
+                 percent=0, done=0, total=asset.get("size"), message=None, error=None)
+    if archive == "tgz":
+        f = download(asset["url"], CACHE / "downloads" / os.path.basename(asset["url"]), sha256=asset.get("sha256"),
+                     size=asset.get("size"), label="cloudflared", task="tool")
+        tmp = dest_dir / ".new"
+        shutil.rmtree(tmp, ignore_errors=True)
+        safe_extract(f, tmp)
+        found = next((p for p in tmp.rglob("cloudflared") if p.is_file()), None)
+        if not found:
+            raise InstallError("err.download", what="cloudflared", detail="binario no encontrado")
+        shutil.move(str(found), str(final))
+        shutil.rmtree(tmp, ignore_errors=True)
+    else:
+        f = download(asset["url"], CACHE / "downloads" / os.path.basename(urllib.parse.urlparse(asset["url"]).path),
+                     sha256=asset.get("sha256"), size=asset.get("size"), label="cloudflared", task="tool")
+        shutil.copy2(f, final)
+    if not IS_WIN:
+        _is_exec(final)
+    _save_engine_state("cloudflared", {"version": eng["version"], "path": str(final), "installed_at": utc()})
+    set_progress(task="tool", target="cloudflared", status="done", percent=100, message=None, error=None)
+    return {"cloudflared": str(final), "version": eng["version"]}
+
+
+# ---------------------------------------------------------------------------
+# Modelos (packs del catálogo y packs GGUF personalizados de Hugging Face)
+# ---------------------------------------------------------------------------
+def _existing_ok(dest: Path, size, sha256) -> bool:
+    if not dest.is_file():
+        return False
+    if size and dest.stat().st_size != int(size):
+        return False
+    return True
+
+
+def install_pack(pack_id: str, lang: str = "es") -> dict:
+    model, pack = catalog.get_pack(pack_id)
+    if not model or not pack:
+        raise InstallError("err.model_unknown")
+    files = catalog.pack_files(pack)
+    base = catalog.pack_dir(model, pack)
+    total = sum(int(f.get("size") or 0) for f in files)
+    remaining = sum(int(f.get("size") or 0) for f in files if not _existing_ok(base / f["path"], f.get("size"), f.get("sha256")))
+    with contextlib.suppress(OSError):
+        free = shutil.disk_usage(str(MODEL_DIR if MODEL_DIR.exists() else ROOT)).free
+        if remaining and free < remaining + 1024 * 1024 * 1024:
+            raise InstallError("err.disk", need=_fmt_bytes(remaining), free=_fmt_bytes(free))
+    label = catalog.display_name(model, pack)
+    set_progress(task="model", target=pack_id, status="running", label=label, percent=0, done=0,
+                 total=total, file_index=0, files=len(files), message=None, error=None)
+    for i, f in enumerate(files):
+        dest = catalog.safe_path(base / f["path"], MODEL_DIR)
+        if _existing_ok(dest, f.get("size"), f.get("sha256")):
+            set_progress(task="model", target=pack_id, status="running", label=label, file_index=i + 1,
+                         files=len(files), file=f["path"])
+            continue
+        set_progress(task="model", target=pack_id, status="running", label=label, file_index=i + 1,
+                     files=len(files), file=f["path"])
+        download(f["url"], dest, sha256=f.get("sha256"), size=f.get("size"),
+                 label=f"{label} · {os.path.basename(f['path'])}", task="model")
+    if not catalog.installed(model, pack):
+        raise InstallError("err.download", what=label, detail="faltan archivos tras la descarga")
+    set_progress(task="model", target=pack_id, status="done", percent=100, done=total, total=total,
+                 message=None, error=None)
+    return {"pack_id": pack_id, "dir": str(base), "files": len(files), "bytes": total}
+
+
+def remove_pack(pack_id: str) -> dict:
+    model, pack = catalog.get_pack(pack_id)
+    if not model or not pack:
+        raise InstallError("err.model_unknown")
+    cfg = load_settings()
+    if cfg.get("model") == pack_id:
+        raise InstallError("err.model_in_use")
+    base = catalog.pack_dir(model, pack)
+    if base.exists() and str(base.resolve()).startswith(str(MODEL_DIR.resolve())):
+        shutil.rmtree(base, ignore_errors=True)
+    if pack.get("custom"):
+        catalog.unregister_custom_pack(pack_id)
+    return {"pack_id": pack_id, "removed": True}
+
+
+def install_hf_quant(repo: str, quant_id: str, model_type: str | None = None, name: str | None = None,
+                     lang: str = "es") -> dict:
+    """Instala una cuantización GGUF descubierta en Hugging Face y la registra como pack."""
+    info = catalog.hf_repo_quants(repo, model_type=model_type, limit=0)
+    quant = next((q for q in info["quants"] if q["id"] == quant_id), None)
+    if not quant:
+        raise InstallError("err.model_unknown")
+    model_meta = catalog.register_custom_pack(repo, quant, name=name)
+    pack = next(p for p in model_meta["packs"] if p["id"] == "hf-" + quant["id"])
+    result = install_pack(pack["id"], lang=lang)
+    result["model_id"] = model_meta["id"]
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Clientes de IA portables (OpenCode, Claude Code, Codex)
+# ---------------------------------------------------------------------------
+def client_install_dir(name: str, version: str) -> Path:
+    return CLIENT_DIR / name / re.sub(r"[^A-Za-z0-9._-]", "_", version)
+
+
+def find_client_binary(name: str) -> Path | None:
+    root = CLIENT_DIR / name
+    if not root.is_dir():
+        return None
+    exe = client_bin(name if name != "claude" else "claude")
+    cands = sorted([p for p in root.rglob(exe) if p.is_file()], key=lambda p: p.stat().st_mtime, reverse=True)
+    if cands:
+        return cands[0]
+    if name == "claude":
+        cands = sorted([p for p in root.rglob("claude.exe") if p.is_file()], key=lambda p: p.stat().st_mtime, reverse=True)
+        if cands:
+            return cands[0]
+    if name == "opencode":
+        cands = sorted([p for p in root.rglob("opencode.exe") if p.is_file()], key=lambda p: p.stat().st_mtime, reverse=True)
+        if cands:
+            return cands[0]
+    if name == "codex":
+        cands = sorted([p for p in root.rglob("codex.exe") if p.is_file()], key=lambda p: p.stat().st_mtime, reverse=True)
+        if cands:
+            return cands[0]
+    return None
+
+
+def install_opencode(lang: str = "es") -> dict:
+    eng = engines_config()["clients"]["opencode"]
+    tag = platform_tag()
+    asset = eng["assets"].get(tag)
+    if not asset:
+        raise InstallError("err.engine_platform", engine="OpenCode", platform=tag)
+    version = eng["version"]
+    set_progress(task="client", target="opencode", status="running", label=f"OpenCode {version}", percent=0,
+                 done=0, total=asset.get("size"), message=None, error=None)
+    ext = ".zip" if asset["url"].endswith(".zip") else ".tar.gz"
+    archive = download(asset["url"], CACHE / "downloads" / f"opencode-{version}-{tag}{ext}",
+                       sha256=asset.get("sha256"), size=asset.get("size"), label=f"OpenCode {version}", task="client")
+    target = client_install_dir("opencode", version)
+    tmp = CLIENT_DIR / "opencode" / (".new-" + version)
+    shutil.rmtree(tmp, ignore_errors=True)
+    safe_extract(archive, tmp, "zip" if ext == ".zip" else "tar")
+    _flatten_single_dir(tmp)
+    for p in tmp.rglob("*"):
+        if p.is_file() and p.name.lower().startswith("opencode"):
+            _is_exec(p)
+    _replace_dir(tmp, target)
+    _save_engine_state("client_opencode", {"version": version, "installed_at": utc()})
+    set_progress(task="client", target="opencode", status="done", percent=100, message=None, error=None)
+    return {"client": "opencode", "version": version, "dir": str(target)}
+
+
+def install_codex(lang: str = "es") -> dict:
+    eng = engines_config()["clients"]["codex"]
+    tag = platform_tag()
+    asset = eng["assets"].get(tag)
+    if not asset:
+        raise InstallError("err.engine_platform", engine="Codex", platform=tag)
+    version = eng["version"]
+    label = f"Codex {version}"
+    set_progress(task="client", target="codex", status="running", label=label, percent=0, done=0,
+                 total=asset.get("size"), message=None, error=None)
+    ext = ".zip" if asset["url"].endswith(".zip") else ".tar.gz"
+    archive = download(asset["url"], CACHE / "downloads" / f"codex-{version}-{tag}{ext}",
+                       sha256=asset.get("sha256"), size=asset.get("size"), label=label, task="client")
+    target = client_install_dir("codex", version)
+    tmp = CLIENT_DIR / "codex" / (".new-" + version)
+    shutil.rmtree(tmp, ignore_errors=True)
+    safe_extract(archive, tmp, "zip" if ext == ".zip" else "tar")
+    _flatten_single_dir(tmp)
+    for p in tmp.rglob("*"):
+        if p.is_file() and (p.name.lower().startswith("codex") and (p.suffix.lower() in (".exe", "") or IS_WIN)):
+            _is_exec(p)
+    _replace_dir(tmp, target)
+    _save_engine_state("client_codex", {"version": version, "installed_at": utc()})
+    set_progress(task="client", target="codex", status="done", percent=100, message=None, error=None)
+    return {"client": "codex", "version": version, "dir": str(target)}
+
+
+def claude_version() -> str:
+    req = urllib.request.Request(engines_config()["clients"]["claude"]["channel_url"],
+                                 headers={"User-Agent": USER_AGENT, "Cache-Control": "no-cache"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        v = r.read(64).decode("ascii", "replace").strip()
+    if not re.fullmatch(r"\d+\.\d+\.\d+", v):
+        raise InstallError("err.download", what="Claude Code", detail="versión no reconocida")
+    return v
+
+
+def claude_manifest(version: str) -> dict:
+    base = engines_config()["clients"]["claude"]["download_base"]
+    return http_json(f"{base}/{version}/manifest.json", timeout=25)
+
+
+def install_claude(lang: str = "es") -> dict:
+    eng = engines_config()["clients"]["claude"]
+    tag = platform_tag()
+    plat = eng["platforms"].get(tag)
+    if not plat:
+        raise InstallError("err.engine_platform", engine="Claude Code", platform=tag)
+    version = claude_version()
+    manifest = claude_manifest(version)
+    pinfo = (manifest.get("platforms") or {}).get(plat)
+    if not pinfo:
+        raise InstallError("err.engine_platform", engine="Claude Code", platform=plat)
+    binary = pinfo.get("binary") or "claude"
+    size = pinfo.get("size")
+    checksum = pinfo.get("checksum")
+    url = f"{eng['download_base']}/{version}/{plat}/{binary}"
+    label = f"Claude Code {version}"
+    set_progress(task="client", target="claude", status="running", label=label, percent=0, done=0,
+                 total=size, message=None, error=None)
+    target = client_install_dir("claude", version)
+    target.mkdir(parents=True, exist_ok=True)
+    dest = target / (binary if not IS_WIN else "claude.exe")
+    f = download(url, dest, sha256=checksum, size=size, label=label, task="client")
+    if not IS_WIN:
+        _is_exec(f)
+    _save_engine_state("client_claude", {"version": version, "platform": plat, "installed_at": utc()})
+    set_progress(task="client", target="claude", status="done", percent=100, message=None, error=None)
+    return {"client": "claude", "version": version, "dir": str(target)}
+
+
+def install_client(name: str, lang: str = "es") -> dict:
+    name = (name or "").lower()
+    if name == "opencode":
+        return install_opencode(lang)
+    if name == "codex":
+        return install_codex(lang)
+    if name in ("claude", "claude-code"):
+        return install_claude(lang)
+    raise InstallError("err.no_client")
