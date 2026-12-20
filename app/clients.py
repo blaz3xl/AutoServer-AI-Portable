@@ -266,6 +266,46 @@ def maybe_update_portable(name: str, lang: str = "es", force: bool = False) -> d
         return {"updated": False, "version": info.get("version"), "detail": str(e)[:160]}
 
 
+def portable_update_status(name: str, cfg: dict | None = None) -> dict:
+    """¿Hay una versión nueva del cliente portable? El panel usa esto para mostrar el
+    botón de actualizar solo cuando procede. Sin llamadas de red salvo la comprobación
+    perezosa de Claude (cache 6 h, reintentos como máximo cada 10 min); OpenCode y
+    Codex comparan contra la versión fijada en el catálogo local."""
+    name = norm_client(name)
+    info = portable_info(name)
+    out: dict = {"latest": None, "update_available": False}
+    if not info["installed"]:
+        return out
+    cur = info.get("version")
+    latest = None
+    try:
+        if name == "claude":
+            cache = read_json(STATE / "claude_version.json", None) or {}
+            if cache.get("version") and time.time() - float(cache.get("at") or 0) < 6 * 3600:
+                latest = cache["version"]
+            elif cfg is not None and (cfg.get("clients") or {}).get("auto_update", True) \
+                    and time.time() - float(cache.get("tried") or 0) > 600:
+                # comprobación perezosa (una vez cada 10 min como muy pronto)
+                try:
+                    save_json(STATE / "claude_version.json", dict(cache, tried=time.time()))
+                except Exception:
+                    pass
+                try:
+                    latest_portable_version(name)
+                    cache = read_json(STATE / "claude_version.json", None) or {}
+                except Exception:
+                    cache = {}
+                latest = cache.get("version")
+        else:
+            latest = latest_portable_version(name)
+    except Exception:
+        latest = None
+    if latest and cur and latest != cur:
+        out["latest"] = str(latest)
+        out["update_available"] = True
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Configuración aislada por cliente
 # ---------------------------------------------------------------------------
@@ -301,7 +341,14 @@ def _write_private(path: Path, text: str) -> None:
         os.chmod(path, 0o600)
 
 
-def _opencode_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
+def _norm_effort(effort: str | None) -> str | None:
+    """Nivel de esfuerzo válido pedido en el desplegable (None si no aplica)."""
+    e = (effort or "").strip().lower()
+    return e if e in ("low", "medium", "high") else None
+
+
+def _opencode_config(cfg: dict, base_root: str, perm: str | None = None,
+                     effort: str | None = None) -> tuple[Path, dict]:
     ctx = _context_info(cfg)
     alias = cfg.get("alias") or DEFAULT_ALIAS
     model = ctx["model"]
@@ -313,7 +360,10 @@ def _opencode_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
         # La plantilla del modelo solo distingue low del resto (high = medium = xhigh = su
         # nivel por defecto), así que se ofrecen los dos niveles realmente distintos.
         caps["reasoning"] = {"supported": True, "effort": ["low", "high"]}
-        body["reasoning_effort"] = "low" if cfg.get("reasoning") == "low" else "high"
+        e = _norm_effort(effort)
+        if e is None:
+            e = "low" if cfg.get("reasoning") == "low" else "high"
+        body["reasoning_effort"] = "low" if e == "low" else "high"
     doc = {
         "$schema": "https://opencode.ai/config.json",
         "providers": {
@@ -339,6 +389,9 @@ def _opencode_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
             }
         },
     }
+    if perm == "auto":
+        # El "YOLO" de OpenCode: auto-aprobar edición de archivos, comandos y webfetch.
+        doc["permission"] = {"edit": "allow", "bash": "allow", "webfetch": "allow"}
     root = _client_root("opencode")
     path = root / "config" / "opencode.json"
     _write_private(path, json.dumps(doc, ensure_ascii=False, indent=2))
@@ -353,7 +406,7 @@ def _opencode_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
     return path, env
 
 
-def _claude_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
+def _claude_config(cfg: dict, base_root: str, perm: str | None = None) -> tuple[Path, dict]:
     alias = cfg.get("alias") or DEFAULT_ALIAS
     ctx = _context_info(cfg)
     root = _client_root("claude")
@@ -362,6 +415,15 @@ def _claude_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
     seed = cfgdir / ".claude.json"
     if not seed.exists():
         _write_private(seed, json.dumps({"hasCompletedOnboarding": True, "theme": "dark"}, indent=2))
+    # "Bypass permissions" del desplegable: equivale a --dangerously-skip-permissions.
+    # Se escribe en el settings.json aislado (no persiste fuera de esta carpeta) y se
+    # borra en cualquier otro modo para que la elección anterior no arrastre.
+    settings_path = cfgdir / "settings.json"
+    if perm == "bypass":
+        _write_private(settings_path, json.dumps({"permissions": {"defaultMode": "bypassPermissions"}}, indent=2))
+    else:
+        with contextlib.suppress(OSError):
+            settings_path.unlink()
     env = {
         "CLAUDE_CONFIG_DIR": str(cfgdir),
         "ANTHROPIC_BASE_URL": base_root.rstrip("/"),
@@ -385,18 +447,27 @@ def _toml_str(value: str) -> str:
     return json.dumps(str(value), ensure_ascii=True)
 
 
-def _codex_config(cfg: dict, base_root: str, project: str | None = None) -> tuple[Path, dict]:
+def _codex_config(cfg: dict, base_root: str, project: str | None = None, perm: str | None = None,
+                  effort: str | None = None) -> tuple[Path, dict]:
     alias = cfg.get("alias") or DEFAULT_ALIAS
     root = _client_root("codex")
     cfgdir = root / "config"
     cfgdir.mkdir(parents=True, exist_ok=True)
-    effort = "low" if cfg.get("reasoning") == "low" else "high"
+    e = _norm_effort(effort)
+    effort_val = e or ("low" if cfg.get("reasoning") == "low" else "high")
     lines = [
         "# Generado por AutoServer AI (portable). No contiene claves.",
         f"model = {_toml_str(alias)}",
         'model_provider = "autoserver"',
         "# Nivel de razonamiento: minimal, low, medium o high.",
-        f"model_reasoning_effort = {_toml_str(effort)}",
+        f"model_reasoning_effort = {_toml_str(effort_val)}",
+    ]
+    if perm == "yolo":
+        # El "YOLO" de Codex: sin confirmaciones de aprobación y sin sandbox.
+        lines += ['# Modo YOLO elegido al abrir desde el panel.',
+                  'approval_policy = "never"',
+                  'sandbox_mode = "danger-full-access"']
+    lines += [
         "",
         "[model_providers.autoserver]",
         'name = "AutoServer AI"',
@@ -416,15 +487,16 @@ def _codex_config(cfg: dict, base_root: str, project: str | None = None) -> tupl
     return path, env
 
 
-def prepare_config(client: str, cfg: dict, base_root: str, project: str | None = None) -> dict:
+def prepare_config(client: str, cfg: dict, base_root: str, project: str | None = None,
+                   perm: str | None = None, effort: str | None = None) -> dict:
     """Escribe la configuración aislada del cliente y devuelve las variables de entorno."""
     client = norm_client(client)
     if client == "opencode":
-        _, env = _opencode_config(cfg, base_root)
+        _, env = _opencode_config(cfg, base_root, perm=perm, effort=effort)
     elif client == "claude":
-        _, env = _claude_config(cfg, base_root)
+        _, env = _claude_config(cfg, base_root, perm=perm)
     else:
-        _, env = _codex_config(cfg, base_root, project)
+        _, env = _codex_config(cfg, base_root, project, perm=perm, effort=effort)
     env = {k: v for k, v in env.items() if v != ""}
     # Certificado local para HTTPS en LAN (Node, curl, Python...)
     ca = CLIENT_DIR / "AutoServer-CA.pem"
@@ -497,11 +569,13 @@ def _which_terminal() -> tuple[str, str] | None:
     return None
 
 
-def _write_native_launcher(client: str, exe: str, project: str, cfg: dict, base_root: str) -> Path:
+def _write_native_launcher(client: str, exe: str, project: str, cfg: dict, base_root: str,
+                           perm: str | None = None, effort: str | None = None) -> Path:
     spec_dir = DATA / "launchers"
     spec_dir.mkdir(parents=True, exist_ok=True)
     spec = {"client": client, "exe": exe, "project": project, "root": base_root,
-            "profile": cfg.get("profile"), "model": cfg.get("model")}
+            "profile": cfg.get("profile"), "model": cfg.get("model"),
+            "perm": perm, "effort": effort}
     spec_path = spec_dir / f"launch-{client}.json"
     _write_private(spec_path, json.dumps(spec, ensure_ascii=False, indent=2))
     script = spec_dir / f"launch-{client}.py"
@@ -526,7 +600,8 @@ def exec_spec(spec_path: str) -> None:
     project = spec.get("project")
     cfg = load_settings()
     env_extra = prepare_config(client, cfg, spec.get("root") or f"http://127.0.0.1:{cfg.get('port', 8080)}",
-                               project if client == "codex" else None)
+                               project if client == "codex" else None,
+                               perm=spec.get("perm"), effort=spec.get("effort"))
     env = safe_environment(env_extra)
     if not IS_WIN:
         env["PATH"] = os.path.dirname(exe) + os.pathsep + env.get("PATH", "")
@@ -534,8 +609,9 @@ def exec_spec(spec_path: str) -> None:
     os.execvpe(exe, [exe], env)
 
 
-def _launch_posix(client: str, exe: str, project: str, cfg: dict, base_root: str) -> dict:
-    script = _write_native_launcher(client, exe, project, cfg, base_root)
+def _launch_posix(client: str, exe: str, project: str, cfg: dict, base_root: str,
+                  perm: str | None = None, effort: str | None = None) -> dict:
+    script = _write_native_launcher(client, exe, project, cfg, base_root, perm, effort)
     py = python_exe()
     term = _which_terminal()
     if IS_MAC and term:
@@ -577,10 +653,14 @@ def _died_instantly(proc: subprocess.Popen, timeout: float = 2.0) -> bool:
 
 
 def launch(client: str, mode: str = "portable", distro: str | None = None, project: str | None = None,
-           create_name: str | None = None, cfg: dict | None = None, lang: str = "es") -> dict:
+           create_name: str | None = None, cfg: dict | None = None, lang: str = "es",
+           perm: str | None = None, effort: str | None = None) -> dict:
     client = norm_client(client)
     cfg = cfg or load_settings()
     lang = lang or "es"
+    perm = (perm or "ask").strip().lower()
+    if perm not in ("ask", "bypass", "yolo", "auto"):
+        perm = "ask"
     proj = resolve_project(project, create_name)
     proj_s = str(proj)
     dst = daemon_state()
@@ -633,7 +713,8 @@ def launch(client: str, mode: str = "portable", distro: str | None = None, proje
     else:
         raise installer.InstallError("err.no_client")
 
-    extra = prepare_config(client, cfg, base_root, proj_s if client == "codex" else None)
+    extra = prepare_config(client, cfg, base_root, proj_s if client == "codex" else None,
+                           perm=perm, effort=effort)
     if updated:
         extra["AUTOSERVER_UPDATED_BY"] = "autoserver"
 
@@ -680,7 +761,7 @@ def launch(client: str, mode: str = "portable", distro: str | None = None, proje
             raise installer.InstallError("err.client_exited", client=display)
         return {"ok": True, "pid": proc.pid, "mode": "system", "project": proj_s, "updated": updated}
 
-    res = _launch_posix(client, exe, proj_s, cfg, base_root)
+    res = _launch_posix(client, exe, proj_s, cfg, base_root, perm, effort)
     res.update({"mode": "system", "project": proj_s, "updated": updated})
     return res
 

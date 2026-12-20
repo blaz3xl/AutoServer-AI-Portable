@@ -890,8 +890,10 @@
     var opts = info.options || [];
     var ui = S.clientsUi[name];
     if (!ui) {
-      ui = S.clientsUi[name] = { optionId: null, projectMode: "new", project: "", newName: "" };
+      ui = S.clientsUi[name] = { optionId: null, projectMode: "new", project: "", newName: "", perm: "ask", effort: "default" };
     }
+    if (ui.perm === undefined) ui.perm = "ask";
+    if (ui.effort === undefined) ui.effort = "default";
     var exists = false;
     for (var i = 0; i < opts.length; i++) if (opts[i].id === ui.optionId) exists = true;
     if (!exists) {
@@ -923,7 +925,9 @@
         '<div class="client-desc">' + esc(t("clients.desc." + name)) + "</div></div>" +
         '<div class="pack-actions">' +
         (portable.installed
-          ? '<button type="button" class="btn ghost small" data-act="client-update" data-client="' + name + '" ' + jobDis() + ">" + esc(t("clients.update")) + "</button>"
+          ? (portable.update_available
+            ? '<button type="button" class="btn ghost small" data-act="client-update" data-client="' + name + '" ' + jobDis() + ">" + esc(portable.latest ? t("clients.updateTo", { v: portable.latest }) : t("clients.update")) + "</button>"
+            : "")
           : '<button type="button" class="btn primary small" data-act="client-install" data-client="' + name + '" ' + jobDis() + ">" + esc(t("clients.installPortable")) + "</button>") +
         "</div></div>";
 
@@ -958,6 +962,31 @@
         h2 += '<div class="field mt-sm"><label>' + esc(t("clients.projectPath")) + '</label><div class="input-group"><input class="input" type="text" maxlength="400" data-field="project" data-client="' + name + '" placeholder="' + esc(t("clients.projectPh")) + '" value="' + esc(ui.project) + '">' + browse + "</div>" +
           (st.app.os === "windows" ? "" : '<span class="small dim">' + esc(t("clients.projectPickUnsupported")) + "</span>") + "</div>";
       }
+
+      // Opciones de apertura: permisos (YOLO/bypass/auto-aprobar) y esfuerzo de razonamiento
+      h2 += '<div class="field-title">' + esc(t("clients.launchOptions")) + "</div>";
+      h2 += '<div class="row mt-sm">';
+      var permOpts = name === "claude"
+        ? [["ask", t("clients.perm.ask")], ["bypass", t("clients.perm.bypass")]]
+        : name === "codex"
+          ? [["ask", t("clients.perm.ask")], ["yolo", t("clients.perm.yolo")]]
+          : [["ask", t("clients.perm.ask")], ["auto", t("clients.perm.auto")]];
+      h2 += '<div class="field grow"><label>' + esc(t("clients.perm")) + '</label><select class="input" data-act="client-perm" data-client="' + name + '">';
+      for (var pi = 0; pi < permOpts.length; pi++) {
+        h2 += '<option value="' + esc(permOpts[pi][0]) + '"' + (ui.perm === permOpts[pi][0] ? " selected" : "") + ">" + esc(permOpts[pi][1]) + "</option>";
+      }
+      h2 += "</select></div>";
+      if (name !== "claude") {
+        var effOpts = name === "opencode" ? ["low", "high"] : ["low", "medium", "high"];
+        h2 += '<div class="field grow"><label>' + esc(t("clients.effort")) + '</label><select class="input" data-act="client-effort" data-client="' + name + '">';
+        h2 += '<option value="default"' + (ui.effort === "default" ? " selected" : "") + ">" + esc(t("clients.effort.default")) + "</option>";
+        for (var ei = 0; ei < effOpts.length; ei++) {
+          h2 += '<option value="' + effOpts[ei] + '"' + (ui.effort === effOpts[ei] ? " selected" : "") + ">" + esc(t("clients.effort." + effOpts[ei])) + "</option>";
+        }
+        h2 += "</select></div>";
+      }
+      h2 += "</div>";
+
       var srvReady = st.server.alive && st.server.status === "ready";
       h2 += '<div class="row mt-lg between"><div class="grow">' +
         (srvReady ? "" : '<span class="small" style="color:var(--warn)">' + esc(t("clients.needServer")) + "</span>") +
@@ -1455,7 +1484,7 @@
         var opt = null;
         for (var i = 0; i < opts.length; i++) if (opts[i].id === cui.optionId) opt = opts[i];
         if (!opt) { toast(t("clients.noOptions"), "error"); return; }
-        var args = { client: name, mode: opt.mode };
+        var args = { client: name, mode: opt.mode, perm: cui.perm || "ask", effort: cui.effort || "default" };
         if (opt.mode === "wsl") args.distro = opt.distro;
         if (cui.projectMode === "new") {
           args.create_name = (cui.newName || "").trim() || (S.lang === "es" ? "mi-proyecto" : "my-project");
@@ -1638,6 +1667,12 @@
         toast(res.text || t("job.done"), "ok");
         return refreshState(true, true);
       }).catch(function (e) { toast(errText(e), "error"); el.checked = !eau; });
+      return;
+    }
+    if (act === "client-perm" || act === "client-effort") {
+      var cu = clientUi(el.dataset.client);
+      if (act === "client-perm") cu.perm = el.value;
+      else cu.effort = el.value;
       return;
     }
     if (act === "client-opt") {

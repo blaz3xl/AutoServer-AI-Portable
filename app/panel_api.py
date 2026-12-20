@@ -307,12 +307,16 @@ def _profiles_public(lang: str) -> list[dict]:
     return out
 
 
-def _clients_info(lang: str) -> dict:
+def _clients_info(lang: str, cfg: dict | None = None) -> dict:
     det = clients.detect_cached()
     items = det.get("items") if isinstance(det.get("items"), dict) else {}
     out = {}
     for name, meta in clients.CLIENTS.items():
         p = clients.portable_info(name)
+        try:
+            p.update(clients.portable_update_status(name, cfg))
+        except Exception:
+            pass
         rows = items.get(name) or []
         opts = []
         if p["installed"]:
@@ -436,7 +440,7 @@ def build_state() -> dict:
         _erow["latest_tag"] = _einfo.get("latest_tag")
         _erow["update_available"] = bool(_einfo.get("update"))
     _maybe_auto_update_engines(upd, cfg)
-    cli_state = _clients_info(lang)
+    cli_state = _clients_info(lang, cfg)
     lan_check = network.check_lan()
     job = _job_info(lang)
     progress = installer.get_progress()
@@ -849,7 +853,7 @@ def op_clients_detect(args: dict) -> dict:
     # forzar siempre un refresco real cuando el panel lo pide
     clients.detect_all(force=True)
     lang = language()
-    return {"ok": True, "clients": _clients_info(lang)}
+    return {"ok": True, "clients": _clients_info(lang, load_settings())}
 
 
 def op_clients_install(args: dict) -> dict:
@@ -876,6 +880,7 @@ def op_clients_launch(args: dict) -> dict:
             project=args.get("project"),
             create_name=args.get("create_name"),
             cfg=cfg, lang=lang,
+            perm=args.get("perm"), effort=args.get("effort"),
         )
     except Exception as e:
         # todo intento de apertura queda registrado, también los que fallan
