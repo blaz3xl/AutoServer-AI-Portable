@@ -422,6 +422,7 @@ def default_settings() -> dict:
         "schema": 1,
         "profile": "auto",              # "auto" = autodetectado según el hardware; o la clave de un perfil
         "reasoning": "high",            # nivel de razonamiento del motor: "high" (máximo) o "low"
+        "vision": "off",                # entrada de imágenes (Basalt): "off" | "dynamic" | "cpu" | número de GPU
         "port": DEFAULT_PORT,          # pasarela local (HTTP, solo 127.0.0.1)
         "lan_port": 8443,              # pasarela LAN (HTTPS, solo red privada)
         "panel_port": 8765,            # panel local (HTTP, solo 127.0.0.1)
@@ -440,6 +441,7 @@ def default_settings() -> dict:
             "max_tokens": 1024,
         },
         "clients": {"auto_update": True},
+        "engines": {"auto_update": False},  # actualización automática de motores (opt-in)
         "created": None,
         "install_id": None,
     }
@@ -455,6 +457,8 @@ def load_settings() -> dict:
                 cfg["chat"].update(v)
             elif k == "clients" and isinstance(v, dict):
                 cfg["clients"].update(v)
+            elif k == "engines" and isinstance(v, dict):
+                cfg["engines"].update(v)
             else:
                 cfg[k] = v
     changed = False

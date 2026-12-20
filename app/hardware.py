@@ -298,6 +298,16 @@ def _available_ram() -> int:
     return 0
 
 
+def _close(actual: float, need: float) -> bool:
+    """True si 'actual' satisface 'need' con una pequeña tolerancia. El hardware real
+    reporta menos de lo nominal (32 GB físicos -> ~31.2 GB visibles; 12 GB de VRAM ->
+    12288 MiB redondeados), así que comparar de forma estricta marca "no cabe" packs
+    que sí funcionan."""
+    if need <= 0:
+        return True
+    return actual >= need - max(0.5, need * 0.03)
+
+
 def _fit_pack(pack: dict, hw: dict) -> dict:
     r = pack.get("requirements") or {}
     engine = (pack.get("engine") or "basalt").lower()
@@ -308,8 +318,8 @@ def _fit_pack(pack: dict, hw: dict) -> dict:
     disk_ok = hw["disk_free_gb"] >= disk + 3
     gpu = hw.get("gpu_vram_gb") or 0
     ram_total = hw.get("ram_total_gb") or 0
-    gpu_fit = bool(hw.get("gpus")) and gpu >= vram and ram_total >= ram
-    cpu_fit = engine == "llamacpp" and cpu_ram > 0 and ram_total >= cpu_ram
+    gpu_fit = bool(hw.get("gpus")) and _close(gpu, vram) and _close(ram_total, ram)
+    cpu_fit = engine == "llamacpp" and cpu_ram > 0 and _close(ram_total, cpu_ram)
     platform_ok = False
     if engine == "basalt":
         platform_ok = bool(hw["supports"]["basalt"])
@@ -327,7 +337,7 @@ def _fit_pack(pack: dict, hw: dict) -> dict:
         elif not disk_ok:
             reason_key = "disk"
         elif not gpu_fit and not cpu_fit:
-            if ram_total < ram:
+            if not _close(ram_total, ram):
                 reason_key = "ram"
             else:
                 reason_key = "vram"
@@ -336,7 +346,7 @@ def _fit_pack(pack: dict, hw: dict) -> dict:
     return {"fits": fits, "gpu_fit": gpu_fit, "cpu_fit": cpu_fit, "reason_key": reason_key, "platform_ok": platform_ok, "disk_ok": disk_ok}
 
 
-def recommend(hw: dict, lang: str = "es", limit: int = 24) -> dict:
+def recommend(hw: dict, lang: str = "es", limit: int = 24, active_model: str | None = None) -> dict:
     from catalog import all_packs, display_name, requirements_text, pack_engine
 
     rows = []
@@ -347,6 +357,12 @@ def recommend(hw: dict, lang: str = "es", limit: int = 24) -> dict:
         quality = QUALITY.get(mid, 60)
         engine = pack_engine(pack)
         score = quality
+        # Variantes del modelo activo primero; entre ellas, las abliterated (sin censura) al inicio
+        if active_model and mid == active_model:
+            score += 40
+            hay = ((pack.get("id") or "") + " " + (pack.get("source") or "") + " " + (pack.get("label") or "")).lower()
+            if "abliterated" in hay:
+                score += 25
         if fit["fits"]:
             score += 60
             if engine == "basalt":

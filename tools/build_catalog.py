@@ -101,6 +101,13 @@ BASALT = [
              "basalt": {"context": 32768, "output": 8192,
                         "engine": {"kv": "int8", "ple-io": "direct", "vram-reserve-mib": 1024, "ram-reserve-mib": 3072},
                         "model_options": {"vision": "off", "reasoning-effort": "high"}}},
+            {"id": "abliterated-nvfp4-basalt", "label": "NVFP4 · Basalt · abliterated (sin censura)",
+             "repo": "SC117/Qwen4-35B-A3B-abliterated-Basalt", "file": "Qwen4-35B-A3B-abliterated-NVFP4.basalt",
+             "req": R(12, 32, disk=45),
+             "basalt": {"uses_verified_profile": True,
+                        "engine": {"kv": "int8", "drafter": "dflash2", "spec": 6, "ple-io": "direct",
+                                   "vram-reserve-mib": 832, "ram-reserve-mib": 3072},
+                        "model_options": {"vision": "off", "reasoning-effort": "high"}}},
         ],
     },
     {
@@ -311,6 +318,7 @@ STQ_REPO = "florian862-art/Qwen4-35B-A3B-STQ-Basalt"
 # Repos GGUF (llama.cpp) que se incorporan al catálogo integrado
 GGUF_REPOS = [
     ("qwen4-35b-a3b", "unsloth/Qwen4-35B-A3B-GGUF", "moe"),
+    ("qwen4-35b-a3b", "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF", "moe"),
     ("qwen3.8-flash-next", "unsloth/Qwen3.8-Flash-Next-GGUF", "moe"),
     ("deepseek-v4.1-flash", "unsloth/DeepSeek-V4.1-Flash-1214-GGUF", "moe"),
     ("hy4-flash", "unsloth/Hy4-flash-GGUF", "moe"),
@@ -481,15 +489,18 @@ def add_gguf(models_by_id: dict, offline: bool) -> None:
         except Exception as e:  # repo ausente o red caída: no romper la build
             print(f"  · {repo}: {type(e).__name__}: {str(e)[:80]}")
             continue
-        picked = pick_gguf_quants(quants, max_n=7)
+        abliterated = "abliterated" in repo
+        picked = pick_gguf_quants(quants, max_n=9 if abliterated else 7)
         for q in picked:
             size = int(q["download_bytes"] or 0)
             req = catalog.estimate_gguf(mtype, size)
             req["mode"] = mtype
             ctx = 32768 if size > 4.5e9 else 16384
             label = q["label"]
+            # repos abliterated: se marca en el id y la etiqueta visible; format/quant quedan limpios
+            shown = label + " abliterated" if abliterated and "abliterated" not in label.lower() else label
             pack = {
-                "id": "gguf-" + slug(label), "label": f"GGUF {label} · llama.cpp", "engine": "llamacpp",
+                "id": "gguf-" + slug(shown), "label": f"GGUF {shown} · llama.cpp", "engine": "llamacpp",
                 "format": label, "source": repo,
                 "files": [{"path": f["path"], "size": int(f.get("size") or 0), "sha256": f.get("sha256")}
                           for f in q["files"]],

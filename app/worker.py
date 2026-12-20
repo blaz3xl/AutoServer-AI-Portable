@@ -66,6 +66,8 @@ def run_job(job: dict) -> dict:
                                           model_type=args.get("model_type"), name=args.get("name"), lang=lang)
     if op == "install_engine":
         return installer.install_engine(str(args.get("engine")), lang)
+    if op == "update_engine":
+        return installer.update_engine(str(args.get("engine")), lang)
     if op == "install_client":
         return installer.install_client(str(args.get("client")), lang)
     if op == "update_client":

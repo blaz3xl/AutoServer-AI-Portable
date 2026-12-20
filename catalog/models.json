@@ -61,6 +61,47 @@
      "default": true
     },
     {
+     "id": "qwen4-35b-a3b--abliterated-nvfp4-basalt",
+     "label": "NVFP4 · Basalt · abliterated (sin censura)",
+     "engine": "basalt",
+     "format": "basalt",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-Basalt",
+     "files": [
+      {
+       "path": "Qwen4-35B-A3B-abliterated-NVFP4.basalt",
+       "size": 34384266513,
+       "sha256": "75c5399dafda59944137ffc470882b0e9fb006957697ee32deadefb84ed36edf"
+      }
+     ],
+     "primary": "Qwen4-35B-A3B-abliterated-NVFP4.basalt",
+     "download_bytes": 34384266513,
+     "requirements": {
+      "min_vram_gb": 12,
+      "min_ram_gb": 32,
+      "gpu_short": "NVIDIA Blackwell (sm_120)",
+      "disk_gb": 45,
+      "mode": "moe"
+     },
+     "context": null,
+     "output": 8192,
+     "basalt": {
+      "uses_verified_profile": true,
+      "engine": {
+       "kv": "int8",
+       "drafter": "dflash2",
+       "spec": 6,
+       "ple-io": "direct",
+       "vram-reserve-mib": 832,
+       "ram-reserve-mib": 3072
+      },
+      "model_options": {
+       "vision": "off",
+       "reasoning-effort": "high"
+      }
+     },
+     "default": false
+    },
+    {
      "id": "qwen4-35b-a3b--stq-2.0bpw-basalt",
      "label": "STQ 2.0 bpw (6-8 GB) · Basalt",
      "engine": "basalt",
@@ -508,6 +549,294 @@
       }
      ],
      "primary": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+     "download_bytes": 62290657568,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 96,
+      "cpu_only_ram_gb": 96,
+      "disk_gb": 82,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q8_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-iq2-xs-abliterated",
+     "label": "GGUF UD-IQ2_XS abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ2_XS",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-IQ2_XS/Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00001-of-00002.gguf",
+       "size": 12954108000,
+       "sha256": "e26fdebdf2c17325c33a98760aabfa2f3f5e4ebcca2097b8b9c89f03ff2e4839"
+      },
+      {
+       "path": "UD-IQ2_XS/Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-IQ2_XS/Qwen4-35B-A3B-abliterated-UD-IQ2_XS-00001-of-00002.gguf",
+     "download_bytes": 24474366240,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 12,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 39,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ2_XS"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-iq4-xs-abliterated",
+     "label": "GGUF UD-IQ4_XS abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-IQ4_XS",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
+       "size": 20516282464,
+       "sha256": "7cfc30e5159a67346061c2084cf4e65f068b2b0ad17c12f255903767acdf317f"
+      },
+      {
+       "path": "UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-IQ4_XS/Qwen4-35B-A3B-abliterated-UD-IQ4_XS-00001-of-00002.gguf",
+     "download_bytes": 32036540704,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 16,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 47,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-IQ4_XS"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q2-k-xl-abliterated",
+     "label": "GGUF UD-Q2_K_XL abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q2_K_XL",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-Q2_K_XL/Qwen4-35B-A3B-abliterated-UD-Q2_K_XL-00001-of-00002.gguf",
+       "size": 16161538144,
+       "sha256": "d0ddbf1635bbb9fc23172aeb1d9782d3634bab620a6869268a13f3fe01218339"
+      },
+      {
+       "path": "UD-Q2_K_XL/Qwen4-35B-A3B-abliterated-UD-Q2_K_XL-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-Q2_K_XL/Qwen4-35B-A3B-abliterated-UD-Q2_K_XL-00001-of-00002.gguf",
+     "download_bytes": 27681796384,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 16,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 42,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q2_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q3-k-xl-abliterated",
+     "label": "GGUF UD-Q3_K_XL abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q3_K_XL",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-Q3_K_XL/Qwen4-35B-A3B-abliterated-UD-Q3_K_XL-00001-of-00002.gguf",
+       "size": 19360743520,
+       "sha256": "4abe69b9844d2e5ec4f1eb91af014cf32d789277d19cc67126c8b149ce5bc9e7"
+      },
+      {
+       "path": "UD-Q3_K_XL/Qwen4-35B-A3B-abliterated-UD-Q3_K_XL-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-Q3_K_XL/Qwen4-35B-A3B-abliterated-UD-Q3_K_XL-00001-of-00002.gguf",
+     "download_bytes": 30881001760,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 16,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 48,
+      "disk_gb": 46,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q3_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q4-k-m-abliterated",
+     "label": "GGUF UD-Q4_K_M abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_M",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-Q4_K_M/Qwen4-35B-A3B-abliterated-UD-Q4_K_M-00001-of-00002.gguf",
+       "size": 23664328800,
+       "sha256": "93808e18f16e4b34ed3a40d016f1eaa4464e520ccc4b247cba1d842d71137f4a"
+      },
+      {
+       "path": "UD-Q4_K_M/Qwen4-35B-A3B-abliterated-UD-Q4_K_M-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-Q4_K_M/Qwen4-35B-A3B-abliterated-UD-Q4_K_M-00001-of-00002.gguf",
+     "download_bytes": 35184587040,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 64,
+      "disk_gb": 51,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_M"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q4-k-xl-abliterated",
+     "label": "GGUF UD-Q4_K_XL abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q4_K_XL",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf",
+       "size": 24719106144,
+       "sha256": "a61b69570bf33ed81ba1b6c43e634df5c3c89bcb9ac954b3b2c5f81b2060eb7d"
+      },
+      {
+       "path": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00002-of-00002.gguf",
+       "size": 11520258240,
+       "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4"
+      }
+     ],
+     "primary": "UD-Q4_K_XL/Qwen4-35B-A3B-abliterated-UD-Q4_K_XL-00001-of-00002.gguf",
+     "download_bytes": 36239364384,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 48,
+      "cpu_only_ram_gb": 64,
+      "disk_gb": 52,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q4_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q5-k-xl-abliterated",
+     "label": "GGUF UD-Q5_K_XL abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q5_K_XL",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-Q5_K_XL/Qwen4-35B-A3B-abliterated-UD-Q5_K_XL-00001-of-00002.gguf",
+       "size": 27838636640,
+       "sha256": "2b7f55d6115eb64d3fefa73ff98a590feb1f52ea37ca2d0fb2fd1c43028e91f5"
+      },
+      {
+       "path": "UD-Q5_K_XL/Qwen4-35B-A3B-abliterated-UD-Q5_K_XL-00002-of-00002.gguf",
+       "size": 15360344256,
+       "sha256": "936673997e4764f046df6db5b59875c26b2b7cd0dfeb4e369458b02bb9c2f25e"
+      }
+     ],
+     "primary": "UD-Q5_K_XL/Qwen4-35B-A3B-abliterated-UD-Q5_K_XL-00001-of-00002.gguf",
+     "download_bytes": 43198980896,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 64,
+      "cpu_only_ram_gb": 64,
+      "disk_gb": 60,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q5_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q6-k-xl-abliterated",
+     "label": "GGUF UD-Q6_K_XL abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q6_K_XL",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-Q6_K_XL/Qwen4-35B-A3B-abliterated-UD-Q6_K_XL-00001-of-00002.gguf",
+       "size": 30450999392,
+       "sha256": "220d5281bcbc33e5efdd568163f38e7e36bae3bbd2cc59803ddc5b35bdef3f66"
+      },
+      {
+       "path": "UD-Q6_K_XL/Qwen4-35B-A3B-abliterated-UD-Q6_K_XL-00002-of-00002.gguf",
+       "size": 21760487616,
+       "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+      }
+     ],
+     "primary": "UD-Q6_K_XL/Qwen4-35B-A3B-abliterated-UD-Q6_K_XL-00001-of-00002.gguf",
+     "download_bytes": 52211487008,
+     "requirements": {
+      "mode": "moe",
+      "min_vram_gb": 24,
+      "min_ram_gb": 64,
+      "cpu_only_ram_gb": 96,
+      "disk_gb": 71,
+      "estimated": true
+     },
+     "context": 32768,
+     "output": 8192,
+     "quant": "UD-Q6_K_XL"
+    },
+    {
+     "id": "qwen4-35b-a3b--gguf-ud-q8-k-xl-abliterated",
+     "label": "GGUF UD-Q8_K_XL abliterated · llama.cpp",
+     "engine": "llamacpp",
+     "format": "UD-Q8_K_XL",
+     "source": "SC117/Qwen4-35B-A3B-abliterated-UD-GGUF",
+     "files": [
+      {
+       "path": "UD-Q8_K_XL/Qwen4-35B-A3B-abliterated-UD-Q8_K_XL-00001-of-00002.gguf",
+       "size": 40530169952,
+       "sha256": "547cc05a95fef0ba62db3e4fb516025509f27e09ee9f6f86fd031a3841ecd967"
+      },
+      {
+       "path": "UD-Q8_K_XL/Qwen4-35B-A3B-abliterated-UD-Q8_K_XL-00002-of-00002.gguf",
+       "size": 21760487616,
+       "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e"
+      }
+     ],
+     "primary": "UD-Q8_K_XL/Qwen4-35B-A3B-abliterated-UD-Q8_K_XL-00001-of-00002.gguf",
      "download_bytes": 62290657568,
      "requirements": {
       "mode": "moe",

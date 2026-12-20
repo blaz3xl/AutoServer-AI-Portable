@@ -430,6 +430,12 @@ def build_state() -> dict:
         "profile_resolved": _profile_public(resolved_profile, lang),
     }
     engines = installer.engines_status()
+    upd = _engine_updates_info(cfg)
+    for _ename, _erow in (engines or {}).items():
+        _einfo = (upd or {}).get(_ename) or {}
+        _erow["latest_tag"] = _einfo.get("latest_tag")
+        _erow["update_available"] = bool(_einfo.get("update"))
+    _maybe_auto_update_engines(upd, cfg)
     cli_state = _clients_info(lang)
     lan_check = network.check_lan()
     job = _job_info(lang)
@@ -693,10 +699,15 @@ def op_advisor_recommend(args: dict) -> dict:
     lang = language()
     hw = hardware.detect(force=bool(args.get("refresh")))
     cfg = load_settings()
-    rec = hardware.recommend(hw, lang, 15)
     dst = _daemon_raw()
     running_pack = dst.get("pack_id") if _daemon_any_alive() else None
     active_id = running_pack or cfg.get("model")
+    # Las variantes del modelo activo se puntúan primero (abliterated al inicio)
+    active_model = None
+    if active_id:
+        m_act0, _p_act0 = catalog.get_pack(str(active_id))
+        active_model = m_act0["id"] if m_act0 else None
+    rec = hardware.recommend(hw, lang, 15, active_model=active_model)
     # el pack activo siempre debe verse en la lista
     if active_id and not any(it["pack_id"] == active_id for it in rec["items"]):
         m_act, p_act = catalog.get_pack(active_id)
@@ -726,11 +737,104 @@ def op_advisor_recommend(args: dict) -> dict:
 
 
 # --------------------------------------------------------------------- motores
+def _running_engine() -> str | None:
+    """Motor que usa el modelo activo cuando el servidor está en marcha (None si no)."""
+    if not _daemon_any_alive():
+        return None
+    pid = (_daemon_raw() or {}).get("pack_id")
+    if not pid:
+        return None
+    m, p = catalog.get_pack(str(pid))
+    if not p:
+        return None
+    try:
+        return runners.engine_of(p)
+    except Exception:
+        return None
+
+
 def op_engines_install(args: dict) -> dict:
     engine = str(args.get("engine") or "").lower()
     if engine not in ("basalt", "llamacpp"):
         raise ApiError(400, "err.engine_unknown", engine=engine)
     return _start_job("install_engine", {"engine": engine})
+
+
+def op_engines_updates(args: dict) -> dict:
+    """Comprueba versiones nuevas de los motores en GitHub.
+    Cache ~6 h; force=True obliga a consultar de nuevo."""
+    force = bool(args.get("force"))
+    return {"ok": True, "updates": installer.engine_updates(force=force)}
+
+
+def op_engines_update(args: dict) -> dict:
+    engine = str(args.get("engine") or "").lower()
+    if engine not in ("basalt", "llamacpp"):
+        raise ApiError(400, "err.engine_unknown", engine=engine)
+    if engine == _running_engine():
+        raise ApiError(409, "err.engine_in_use", engine=engine)
+    return _start_job("update_engine", {"engine": engine})
+
+
+def _engine_updates_info(cfg: dict) -> dict:
+    """Info de actualizaciones de motores. Con auto_update activo hace una comprobación
+    perezosa (cache ~6 h, sin red si la cache está fresca); si no, solo lee la cache local."""
+    auto = bool((cfg.get("engines") or {}).get("auto_update"))
+    if auto:
+        try:
+            return installer.engine_updates()
+        except Exception:
+            pass
+    try:
+        out = {}
+        cache = read_json(STATE / "engine_updates.json", None) or {}
+        for name in ("basalt", "llamacpp"):
+            cur = installer._installed_engine_tag(name)
+            latest = (cache.get(name) or {}).get("tag")
+            row = {"installed_tag": cur, "latest_tag": latest, "update": False}
+            if cur and latest:
+                try:
+                    row["update"] = installer._version_key(latest) > installer._version_key(cur)
+                except Exception:
+                    pass
+            out[name] = row
+        return out
+    except Exception:
+        return {}
+
+
+def _maybe_auto_update_engines(upd: dict, cfg: dict) -> None:
+    """Con la actualización automática activa, instala actualizaciones de motores cuando
+    es seguro (motor no en uso y sin trabajo en curso). No repite el mismo intento en
+    6 h. Nunca lanza excepción."""
+    try:
+        if not bool((cfg.get("engines") or {}).get("auto_update")):
+            return
+        if _job_busy():
+            return
+        running = _running_engine()
+        path = STATE / "engine_updates.json"
+        cache = read_json(path, None) or {}
+        changed = False
+        for name, row in (upd or {}).items():
+            if not row.get("update") or name == running:
+                continue
+            entry = cache.get(name) or {}
+            tried = entry.get("tried") or {}
+            if tried.get("tag") == row.get("latest_tag") and time.time() - float(tried.get("at") or 0) < 6 * 3600:
+                continue
+            entry["tried"] = {"tag": row.get("latest_tag"), "at": time.time()}
+            cache[name] = entry
+            changed = True
+            try:
+                _start_job("update_engine", {"engine": name})
+                LOG.info("Autoactualización de motor: %s -> %s", name, row.get("latest_tag"))
+            except Exception:
+                pass
+        if changed:
+            save_json(path, cache)
+    except Exception:
+        pass
 
 
 def op_tool_install(args: dict) -> dict:
@@ -934,6 +1038,17 @@ def op_settings_set(args: dict) -> dict:
                 cfg["reasoning"] = v
                 needs_restart = True
                 saved = True
+        elif k == "vision":
+            if v in ("off", "dynamic", "cpu"):
+                nv = v
+            elif isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 15:
+                nv = v  # número de GPU para el sidecar de visión (avanzado)
+            else:
+                raise ApiError(400, "err.settings", detail="vision")
+            if cfg.get("vision") != nv:
+                cfg["vision"] = nv
+                needs_restart = True
+                saved = True
         elif k == "alias":
             if not isinstance(v, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,40}", v):
                 raise ApiError(400, "err.settings", detail="alias")
@@ -995,6 +1110,14 @@ def op_settings_set(args: dict) -> dict:
                     raise ApiError(400, "err.settings", detail="auto_update")
                 cfg["clients"]["auto_update"] = v["auto_update"]
                 saved = True
+        elif k == "engines":
+            if not isinstance(v, dict):
+                raise ApiError(400, "err.settings", detail="engines")
+            if "auto_update" in v:
+                if not isinstance(v["auto_update"], bool):
+                    raise ApiError(400, "err.settings", detail="auto_update")
+                cfg.setdefault("engines", {})["auto_update"] = bool(v["auto_update"])
+                saved = True
         else:
             raise ApiError(400, "err.settings", detail=str(k)[:40])
     if saved:
@@ -1034,6 +1157,8 @@ OPERATIONS = {
     "model.install_hf": op_model_install_hf,
     "advisor.recommend": op_advisor_recommend,
     "engines.install": op_engines_install,
+    "engines.updates": op_engines_updates,
+    "engines.update": op_engines_update,
     "tool.install": op_tool_install,
     "clients.detect": op_clients_detect,
     "clients.install": op_clients_install,

@@ -282,8 +282,9 @@ def _context_info(cfg: dict) -> dict:
         context = int(cfg.get("context") or pack.get("context") or 32768)
         output = int(pack.get("output") or profile.get("output") or 8192)
         reasoning = False
+    vision = engine == "basalt" and str(cfg.get("vision") or "off").strip().lower() not in ("", "off")
     return {"model": model, "pack": pack, "engine": engine, "context": context, "output": output,
-            "reasoning": reasoning, "family": model.get("family") or model.get("id")}
+            "reasoning": reasoning, "vision": vision, "family": model.get("family") or model.get("id")}
 
 
 def _client_root(name: str) -> Path:
@@ -305,6 +306,8 @@ def _opencode_config(cfg: dict, base_root: str) -> tuple[Path, dict]:
     alias = cfg.get("alias") or DEFAULT_ALIAS
     model = ctx["model"]
     caps: dict = {"tools": True, "input": ["text"], "output": ["text"]}
+    if ctx.get("vision"):
+        caps["input"] = ["text", "image"]
     body: dict = {}
     if ctx["reasoning"]:
         # La plantilla del modelo solo distingue low del resto (high = medium = xhigh = su

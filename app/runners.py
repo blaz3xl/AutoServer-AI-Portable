@@ -189,6 +189,10 @@ def basalt_config(model: dict, pack: dict, cfg: dict, engine_port: int) -> tuple
         "reasoning-effort": reasoning,
     }
     entry.update(b.get("model_options") or {})
+    # La elección explícita del usuario (ajustes) manda sobre el valor del pack: control de visión.
+    v = cfg.get("vision")
+    if v in ("off", "dynamic", "cpu") or (isinstance(v, int) and not isinstance(v, bool) and 0 <= v <= 15):
+        entry["vision"] = v
     server = {
         "host": "127.0.0.1",
         "port": int(engine_port),

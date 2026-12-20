@@ -16,6 +16,8 @@ MESSAGES = {
     "err.engine_missing": {"es": "Falta el motor {engine}. Instálalo desde el panel.", "en": "Engine {engine} is missing. Install it from the panel."},
     "err.engine_platform": {"es": "{engine} no está disponible para esta plataforma ({platform}).", "en": "{engine} is not available for this platform ({platform})."},
     "err.engine_unknown": {"es": "Motor desconocido: {engine}.", "en": "Unknown engine: {engine}."},
+    "err.engine_uptodate": {"es": "El motor {engine} ya está en su última versión.", "en": "Engine {engine} is already up to date."},
+    "err.engine_in_use": {"es": "El motor {engine} está en uso. Detén el servidor antes de actualizarlo.", "en": "Engine {engine} is in use. Stop the server before updating it."},
     "err.python312": {"es": "Basalt necesita Python 3.12 o superior en este sistema.", "en": "Basalt needs Python 3.12 or newer on this system."},
     "err.catalog": {"es": "No se encuentra el catálogo de motores (catalog/engines.json).", "en": "Engine catalog not found (catalog/engines.json)."},
     "err.start_timeout": {"es": "Tiempo de arranque agotado. Consulta el registro del motor.", "en": "Startup timed out. Check the engine log."},

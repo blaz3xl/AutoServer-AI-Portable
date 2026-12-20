@@ -67,6 +67,7 @@
   },
   "llamacpp": {
     "tag": "b13504",
+    "repo": "ggml-org/llama.cpp",
     "release_url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13504",
     "assets": {
       "windows-x64": {

@@ -472,9 +472,11 @@
       if (installed) {
         pill = '<span class="pill ok">' + esc(t("models.engines.installed")) + "</span>";
         var ver = e.id === "basalt" ? (info.version || "") : ((info.tag || "") + (info.variant ? " · " + info.variant : ""));
-        actions = '<button type="button" class="btn ghost small" data-act="engine-install" data-engine="' + e.id + '" ' + jobDis() + ">" + esc(t("models.engines.installed")) + (ver ? " · " + esc(ver) : "") + "</button>";
-        // permitir reinstalar solo con texto claro
-        actions = '<span class="pill soft">' + esc(ver || t("models.engines.installed")) + '</span><button type="button" class="btn ghost small" data-act="engine-install" data-engine="' + e.id + '" ' + jobDis() + ' title="' + esc(t("common.install")) + '">↻ ' + esc(t("common.install")) + "</button>";
+        actions = '<span class="pill soft">' + esc(ver || t("models.engines.installed")) + "</span>" +
+          '<button type="button" class="btn ghost small" data-act="engine-install" data-engine="' + e.id + '" ' + jobDis() + ' title="' + esc(t("models.engines.reinstallHint")) + '">↻ ' + esc(t("models.engines.reinstall")) + "</button>";
+        if (info.update_available) {
+          actions += '<button type="button" class="btn primary small" data-act="engine-update" data-engine="' + e.id + '" ' + jobDis() + ">⬆ " + esc(t("models.engines.update", { tag: info.latest_tag || "" })) + "</button>";
+        }
       } else if (!e.supported) {
         pill = '<span class="pill soft" title="' + esc(e.why) + '">' + esc(t("models.engines.notSupported")) + "</span>";
       } else {
@@ -487,6 +489,7 @@
         (actions ? '<div class="actions">' + actions + "</div>" : "") +
         "</div></div>");
     }
+    out.push('<div class="row mt-sm"><button type="button" class="btn ghost small" data-act="engine-check-updates">' + esc(t("models.engines.checkUpdates")) + "</button></div>");
     out.push("</div>");
     return out.join("");
   }
@@ -1048,6 +1051,8 @@
     // servidor
     var prof = cfg.profile || "auto";
     var reasoning = cfg.reasoning === "low" ? "low" : "high";
+    var visionVal = ["off", "dynamic", "cpu"].indexOf(String(cfg.vision === undefined || cfg.vision === null ? "off" : cfg.vision)) >= 0
+      ? String(cfg.vision === undefined || cfg.vision === null ? "off" : cfg.vision) : "off";
     var profSel = '<option value="auto"' + (prof === "auto" ? " selected" : "") + ">" + esc(t("models.active.profileAuto")) + "</option>" +
       (st.profiles || []).map(function (p) {
         return '<option value="' + esc(p.key) + '"' + (p.key === prof ? " selected" : "") + ">" + esc(p.name) + " · " + esc(ctxText(p.context)) + "</option>";
@@ -1058,6 +1063,11 @@
       '<option value="high"' + (reasoning === "high" ? " selected" : "") + ">" + esc(t("settings.server.reasoningHigh")) + "</option>" +
       '<option value="low"' + (reasoning === "low" ? " selected" : "") + ">" + esc(t("settings.server.reasoningLow")) + "</option>" +
       '</select><span class="small dim">' + esc(t("settings.server.reasoningHint")) + "</span></div>" +
+      '<div class="field mt"><label>' + esc(t("settings.server.vision")) + '</label><select class="input" id="setVision">' +
+      '<option value="off"' + (visionVal === "off" ? " selected" : "") + ">" + esc(t("settings.server.visionOff")) + "</option>" +
+      '<option value="dynamic"' + (visionVal === "dynamic" ? " selected" : "") + ">" + esc(t("settings.server.visionDynamic")) + "</option>" +
+      '<option value="cpu"' + (visionVal === "cpu" ? " selected" : "") + ">" + esc(t("settings.server.visionCpu")) + "</option>" +
+      '</select><span class="small dim">' + esc(t("settings.server.visionHint")) + "</span></div>" +
       '<div class="field mt"><label>' + esc(t("settings.server.alias")) + '</label><input class="input" id="setAlias" type="text" maxlength="40" value="' + esc(cfg.alias || "") + '"><span class="small dim">' + esc(t("settings.server.aliasHint")) + "</span></div>" +
       '<div class="field mt"><label>' + esc(t("settings.server.context")) + '</label><input class="input" id="setContext" type="number" min="4096" max="1048576" step="1024" value="' + esc(cfg.context || "") + '" placeholder="' + esc(t("common.auto") + " · " + ctxText(st.active.context)) + '"><span class="small dim">' + esc(t("settings.server.contextHint")) + "</span></div>" +
       '<div class="field mt"><label>' + esc(t("settings.server.port")) + '</label><input class="input" id="setPort" type="number" min="1024" max="65535" step="1" value="' + esc(cfg.port || 8080) + '"><span class="small dim">' + esc(t("settings.server.portHint")) + "</span></div>" +
@@ -1069,7 +1079,9 @@
       '<label class="check"><input type="checkbox" data-act="client-autoupdate"' + (cfg.clients && cfg.clients.auto_update !== false ? " checked" : "") + "> " + esc(t("clients.autoUpdate")) + "</label></div>";
 
     // motores
-    h += '<div class="card"><div class="card-head"><h2>' + esc(t("models.engines.title")) + "</h2></div>" + engineStrip() + "</div>";
+    h += '<div class="card"><div class="card-head"><h2>' + esc(t("models.engines.title")) + "</h2></div>" + engineStrip() +
+      '<div class="field mt-sm"><label class="check"><input type="checkbox" data-act="engine-autoupdate"' + (cfg.engines && cfg.engines.auto_update ? " checked" : "") + "> " + esc(t("settings.engines.autoUpdate")) + "</label>" +
+      '<span class="small dim">' + esc(t("settings.engines.autoUpdateHint")) + "</span></div></div>";
 
     // seguridad
     var fw = st.lan.firewall || {};
@@ -1299,6 +1311,28 @@
           });
         })();
       }
+      case "engine-check-updates": {
+        return withPending(function () {
+          return api("engines.updates", { force: true }).then(function (res) {
+            var u = res.updates || {}, names = [];
+            for (var k in u) {
+              if (u[k] && u[k].update) names.push(engineName(k) + (u[k].latest_tag ? " " + u[k].latest_tag : ""));
+            }
+            toast(names.length ? t("models.engines.updatesFound", { list: names.join(", ") }) : t("models.engines.updatesNone"), "ok", 7000);
+            return refreshState(true, true);
+          });
+        })();
+      }
+      case "engine-update": {
+        var engU = d.engine;
+        if (!window.confirm(t("confirm.engineUpdate", { engine: engineName(engU) }))) return;
+        return withPending(function () {
+          return api("engines.update", { engine: engU }).then(function (res) {
+            if (res.job) toast(t("job.update_engine") + "…", "info");
+            return refreshState(true, true);
+          });
+        })();
+      }
       case "advisor-run": {
         if (S.advisorLoading) return;
         S.advisorLoading = true; render();
@@ -1497,15 +1531,18 @@
         }
         var profVal = profEl ? profEl.value : (S.state.settings.profile || "auto");
         var reasVal = reasEl ? reasEl.value : "high";
+        var visEl = $("setVision");
+        var visVal = visEl ? visEl.value : String(S.state.settings.vision || "off");
         var portEl = $("setPort");
         var portVal = portEl ? parseInt(portEl.value, 10) : (S.state.settings.port || 8080);
         if (!(portVal >= 1024 && portVal <= 65535)) { toast(t("settings.server.invalidPort"), "error"); return; }
         var cfg = S.state.settings;
         var willRestart = S.state.server.alive && (alias !== cfg.alias || ctx !== (cfg.context === undefined ? null : cfg.context) ||
-          profVal !== (cfg.profile || "auto") || reasVal !== (cfg.reasoning || "high") || portVal !== (cfg.port || 8080));
+          profVal !== (cfg.profile || "auto") || reasVal !== (cfg.reasoning || "high") ||
+          visVal !== String(cfg.vision || "off") || portVal !== (cfg.port || 8080));
         if (willRestart && !window.confirm(t("confirm.restartProfile"))) return;
         return withPending(function () {
-          return api("settings.set", { alias: alias, context: ctx, profile: profVal, reasoning: reasVal, port: portVal }).then(function (res) {
+          return api("settings.set", { alias: alias, context: ctx, profile: profVal, reasoning: reasVal, vision: visVal, port: portVal }).then(function (res) {
             toast(res.text || t("job.done"), "ok");
             S.models = null; S.advisor = null;
             return refreshState(true, true);
@@ -1593,6 +1630,14 @@
         toast(res.text || t("job.done"), "ok");
         return refreshState(true, true);
       }).catch(function (e) { toast(errText(e), "error"); el.checked = !au; });
+      return;
+    }
+    if (act === "engine-autoupdate") {
+      var eau = !!el.checked;
+      api("settings.set", { engines: { auto_update: eau } }).then(function (res) {
+        toast(res.text || t("job.done"), "ok");
+        return refreshState(true, true);
+      }).catch(function (e) { toast(errText(e), "error"); el.checked = !eau; });
       return;
     }
     if (act === "client-opt") {
